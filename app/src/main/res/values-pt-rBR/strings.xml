@@ -343,7 +343,7 @@
     <string name="auto_connect_help">Estes métodos são executados automaticamente ao abrir o app. Ative os que desejar e arraste para definir a ordem. O primeiro método ativo que tiver sucesso será usado.</string>
     <string name="auto_connect_screen_help">Define como o app se conecta sozinho ao abrir. Ative os métodos que quiser e arraste na ordem em que serão tentados. O primeiro que funcionar é usado. O atraso dá tempo para o Wi-Fi acordar em uma unidade lenta. Nada aqui altera uma conexão que você inicia. Salvar aplica as mudanças.</string>
     <string name="dpi_screen_help">Define a densidade de pixels com que o Android Auto desenha. Um DPI maior deixa ícones e texto maiores, e cabe menos na tela. Um DPI menor os deixa menores, e cabe mais. Automático usa a densidade deste dispositivo. O novo valor vale a partir da próxima conexão.</string>
-    <string name="keymap_screen_help">Atribui as teclas e os botões desta unidade a ações: uma tecla do Android Auto, uma ação da tela de projeção ou abrir um app. Toque em Adicionar atribuição de tecla, pressione a tecla e escolha a ação. Toque em uma atribuição para alterá-la ou removê-la. Redefinir remove todas as atribuições.</string>
+    <string name="keymap_screen_help">Atribui as teclas e os botões desta unidade a ações: uma tecla do Android Auto, uma ação da tela de projeção ou abrir um app. Toque em Adicionar atribuição de tecla, pressione a tecla e escolha a ação. Toque em uma atribuição para alterá-la ou removê-la. Não fazer nada ignora a tecla em todas as rotas físicas. Redefinir remove todas as atribuições.</string>
     <string name="customization_screen_help">Muda a aparência da tela inicial deste app: a imagem de fundo, as cores e o tamanho dos quatro botões e o tamanho do texto. A configuração noturna controla o fundo no modo escuro. Nada disso muda o que o Android Auto mostra na projeção.</string>
     <string name="loading_screen_screen_help">Define a imagem ou o vídeo curto exibido enquanto o Android Auto inicia. Escolha uma imagem ou um vídeo de até 10 MB, ajuste à tela e repita animações curtas em loop. Também dá para ocultar o texto de inicialização. Remover volta à tela padrão.</string>
     <string name="auto_connect_priority">Prioridade %d</string>
@@ -452,6 +452,7 @@
     <string name="key_assigned">\'%1$s\' atribuído a \'%2$s\'</string>
     <string name="action_picker_title">Escolher ação</string>
     <string name="action_remove_binding">Remover atribuição</string>
+    <string name="key_do_nothing">Não fazer nada</string>
     <string name="action_section_projection">Tela de projeção</string>
     <string name="action_section_aa_keys">Teclas do Android Auto</string>
     <string name="action_section_apps">Aplicativos</string>
@@ -1268,6 +1269,10 @@
     <string name="connection_issue_banner_bt_silent">Seu celular conectou via Bluetooth, mas o Bluetooth desta unidade não conseguiu enviar nada. Toque para escolher um modo que não precise disso, como o Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">O celular não recebeu a informação de qual rede usar, porque esta unidade não compartilhou seu endereço Wi-Fi. Ative a localização ou toque para digitar o endereço manualmente.</string>
     <string name="connection_issue_banner_hotspot_off">O ponto de acesso desta unidade está desligado, então seu celular não tinha rede para se conectar. Ative-o, ou toque para deixar o app ativá-lo.</string>
+    <string name="connection_issue_banner_local_hotspot">Esta unidade não conseguiu iniciar o próprio ponto de acesso, então seu celular não tinha rede para se conectar. Toque para ativar “Usar o ponto de acesso do sistema”.</string>
+    <string name="use_system_hotspot">Usar o ponto de acesso do sistema</string>
+    <string name="use_system_hotspot_summary">Desativado: o app inicia o próprio ponto de acesso e não precisa de configuração.</string>
+    <string name="use_system_hotspot_help">Desativado: no Android 8 e versões mais recentes, o app inicia o próprio ponto de acesso local e não é preciso configurar nada. As linhas de nome, senha, interface, banda e canal não têm efeito nesse caso, por isso ficam ocultas. Seus valores continuam salvos. Ativado: o app usa o ponto de acesso desta unidade, como antes, e você pode definir nome, senha e interface manualmente.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Esta unidade não conseguiu criar a rede WiFi Direct para seu celular. Tente desconectá-la de outro WiFi, ou toque para usar o ponto de acesso dela.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Outro app fica desligando o WiFi Direct, geralmente um app de projeção pré-instalado como ZLink ou CarLife. Desative-o, ou toque para usar o ponto de acesso.</string>
     <string name="connection_issue_banner_hotspot_config">Esta unidade não compartilha o nome e a senha do ponto de acesso com o app. Toque para digitá-los manualmente.</string>
@@ -1388,11 +1393,9 @@
     <string name="native_driver_selection_mode_off">Desativado</string>
     <string name="native_driver_selection_mode_auto">Automático</string>
     <string name="native_driver_selection_mode_always">Sempre perguntar</string>
-    <string name="native_driver_selection_help">Define quando o app pergunta qual celular usar, se mais de um celular pareado puder ser o do motorista. Desativado: o app nunca pergunta ao abrir, e o botão WiFi conecta o celular mais provável. Automático: o app só pergunta se não souber qual é o do motorista. Com um celular conectado por Bluetooth, ele usa esse. Sempre perguntar: o app pergunta toda vez que abre com mais de um celular pareado. O mais provável é o celular conectado, depois “Telefone preferido”, depois o último usado.</string>
+    <string name="native_driver_selection_help">Define quando o app pergunta qual celular usar. Desativado: nunca pergunta, e o botão WiFi conecta o celular mais provável. Automático: só pergunta quando há mais de um celular pareado. Com um celular conectado por Bluetooth, ou só um celular conhecido, ele usa esse. Sempre perguntar: pergunta a cada início com mais de um celular pareado. Enquanto a lista está aberta, nenhum celular se conecta até você escolher um ou a contagem regressiva acabar. Se houver dois celulares conectados, o mais provável é o que está mais acima na lista de celulares.</string>
     <string name="native_driver_selection_timeout">Contagem regressiva</string>
     <string name="native_driver_selection_timeout_help">Quando a lista de motoristas abre, ela faz uma contagem regressiva e depois conecta ao smartphone mais provável. Aqui você define a contagem, de 3 a 30 segundos. Toque em um smartphone antes do fim para escolher você mesmo.</string>
-    <string name="native_driver_preferred_device">Telefone preferido</string>
-    <string name="native_driver_preferred_device_help">O smartphone que o app escolhe primeiro quando mais de um smartphone pareado pode ser o do motorista. Se só um smartphone estiver conectado por Bluetooth, o app escolhe esse. Com Nenhum, o app escolhe o último smartphone que se conectou. A lista mostra só smartphones.</string>
     <string name="switch_driver">Trocar telefone</string>
     <string name="driver_device_connected">No veículo / Conectado</string>
     <string name="driver_device_paired">Pareado</string>
@@ -1406,12 +1409,14 @@
     <string name="no_paired_bt_devices">Nenhum dispositivo Bluetooth pareado encontrado</string>
     <string name="auto_disconnect_bt_label">Desconexão automática por Bluetooth</string>
     <string name="select_bt_disconnect_device">Selecionar dispositivo Bluetooth para monitorar</string>
-    <string name="native_poke_bt_label">Dispositivo a ativar para o Android Auto sem fio</string>
-    <string name="native_poke_bt_help">No modo Native Android Auto, esta unidade acorda o Android Auto no smartphone. Ela se conecta por um instante ao perfil viva-voz Bluetooth do smartphone, que então inicia a configuração sem fio. Escolha seu smartphone aqui. A lista mostra só smartphones. Se você não escolher nada, a linha abaixo decide se todo dispositivo pareado é acordado.</string>
-    <string name="select_bt_poke_device">Selecione o dispositivo Bluetooth a ativar</string>
-    <string name="native_poke_all_paired_label">Ativar todos os dispositivos pareados</string>
-    <string name="native_poke_all_paired_description">Sem nenhum dispositivo escolhido acima, conecta brevemente a todos os dispositivos pareados para iniciar o Android Auto. Desative para não ativar nenhum até você escolher um.</string>
-    <string name="native_poke_all_paired_summary">Sem dispositivo escolhido, desperta todos os dispositivos pareados.</string>
+    <string name="native_phones_label">Celulares para Android Auto sem fio</string>
+    <string name="native_phones_help">No modo Native Android Auto, esta unidade ativa o Android Auto no celular pelo perfil viva-voz Bluetooth do celular. Liste seus celulares na ordem em que quer que sejam testados. O primeiro é o celular preferido. Depois é testado um celular que já se conectou antes e, por fim, cada um dos outros celulares pareados. A lista também decide qual celular se conecta primeiro. Enquanto um celular mais acima na lista está conectado por Bluetooth, um celular mais abaixo ou fora da lista espera até 20 segundos.</string>
+    <string name="native_phones_all">Todos os celulares pareados são ativados, o mais recente primeiro</string>
+    <string name="native_phones_edit">Editar celulares</string>
+    <string name="native_phones_empty_message">Nenhum celular na lista. Todos os celulares pareados são ativados, o mais recente primeiro.</string>
+    <string name="native_phones_only_label">Somente estes celulares</string>
+    <string name="native_phones_only_summary">Ativar e escolher somente os celulares listados acima.</string>
+    <string name="native_phones_only_help">Com esta opção ativada, a unidade ativa sozinha somente os celulares da lista acima. Um celular escolhido manualmente ainda é ativado. Com a lista vazia, esta chave não tem efeito.</string>
     <string name="auto_disconnect_bt_delay_label">Aguardar antes de desconectar</string>
     <string name="auto_disconnect_bt_delay_help">Define quanto tempo o app espera, depois que o Bluetooth de um dispositivo monitorado some, antes de encerrar a sessão. Se o dispositivo voltar nesse tempo, a sessão continua. Defina alguns segundos se a conexão cai por um instante enquanto os perfis se reconectam. Com 0, a sessão termina na hora. O limite é 3600 segundos.</string>
     <string name="auto_disconnect_bt_delay_value">%1$d s</string>
@@ -1906,4 +1911,7 @@
     <string name="home_hotspot_not_found">Nenhum WiFi conectado. O hotspot do celular está ligado?</string>
     <string name="home_wifi_hotspot_hint">O hotspot do celular está ligado?</string>
     <string name="home_wifi_off_hint">Ligue-o para conectar</string>
+    <string name="hide_exit_button_label">Ocultar o botão de sair</string>
+    <string name="hide_exit_button_summary">Pedir ao Android Auto para ocultar a seta de retorno ao carro.</string>
+    <string name="hide_exit_button_help">Pede ao Android Auto para não exibir o botão de seta de retorno ao carro no topo da barra (GAL 5.0+). Aplica-se na próxima conexão.</string>
 </resources>

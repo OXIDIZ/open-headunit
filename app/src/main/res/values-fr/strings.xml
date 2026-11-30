@@ -581,7 +581,7 @@
     <string name="auto_connect_help">Ces méthodes s\'exécutent automatiquement à l\'ouverture de l\'application. Activez celles que vous souhaitez, puis faites-les glisser pour définir l\'ordre. La première méthode activée qui réussit est utilisée.</string>
     <string name="auto_connect_screen_help">Définit comment l\'application se connecte seule à son ouverture. Activez les méthodes voulues et faites-les glisser dans l\'ordre d\'essai. La première qui réussit est utilisée. Le délai laisse au WiFi le temps de se réveiller sur un appareil lent. Rien ici ne modifie une connexion que vous lancez vous-même. Enregistrer applique les changements.</string>
     <string name="dpi_screen_help">Définit la densité de pixels utilisée par Android Auto pour dessiner. Un DPI plus élevé agrandit les icônes et le texte, donc moins de contenu tient à l\'écran. Un DPI plus bas les réduit, donc plus de contenu tient. Automatique utilise la densité de cet appareil. La nouvelle valeur s\'applique à la prochaine connexion.</string>
-    <string name="keymap_screen_help">Associe les touches et boutons de cet appareil à des actions : une touche Android Auto, une action de l\'écran de projection ou le lancement d\'une app. Touchez « Ajouter une association de touche », appuyez sur la touche, puis choisissez l\'action. Touchez une association pour la modifier ou la supprimer. Réinitialiser supprime toutes les associations.</string>
+    <string name="keymap_screen_help">Associe les touches et boutons de cet appareil à des actions : une touche Android Auto, une action de l\'écran de projection ou le lancement d\'une app. Touchez « Ajouter une association de touche », appuyez sur la touche, puis choisissez l\'action. Touchez une association pour la modifier ou la supprimer. « Ne rien faire » ignore la touche sur toutes les voies physiques. Réinitialiser supprime toutes les associations.</string>
     <string name="customization_screen_help">Change l\'apparence de l\'écran d\'accueil de cette application : l\'image de fond, les couleurs et la taille des quatre boutons, et la taille du texte. Le réglage nuit gère le fond en mode sombre. Rien de cela ne change ce qu\'Android Auto affiche dans la projection.</string>
     <string name="loading_screen_screen_help">Définit l\'image ou la courte vidéo affichée pendant le démarrage d\'Android Auto. Choisissez une image ou une vidéo de 10 Mo maximum, adaptez-la à l\'écran et mettez les courtes animations en boucle. Vous pouvez aussi masquer le texte de démarrage. Supprimer rétablit l\'écran par défaut.</string>
     <string name="auto_connect_priority">Priorité %d</string>
@@ -766,6 +766,7 @@
     <string name="key_assigned">« %1$s » assignée à « %2$s »</string>
     <string name="action_picker_title">Choisir une action</string>
     <string name="action_remove_binding">Supprimer l\'association</string>
+    <string name="key_do_nothing">Ne rien faire</string>
     <string name="action_section_projection">Écran de projection</string>
     <string name="action_section_aa_keys">Touches Android Auto</string>
     <string name="action_section_apps">Applications</string>
@@ -1320,6 +1321,10 @@
     <string name="connection_issue_banner_bt_silent">Votre téléphone s\'est connecté en Bluetooth, mais le Bluetooth de cet appareil n\'a rien pu lui envoyer. Appuyez pour choisir un mode qui n\'en a pas besoin, comme l\'Assistant sans fil.</string>
     <string name="connection_issue_banner_bssid">Le réseau à rejoindre n\'a pas été communiqué à votre téléphone, car cet appareil n\'a pas partagé son adresse Wi-Fi. Activez la localisation ou appuyez pour saisir l\'adresse manuellement.</string>
     <string name="connection_issue_banner_hotspot_off">Le point d\'accès de cet appareil est désactivé : votre téléphone n\'avait aucun réseau à rejoindre. Activez-le ou appuyez pour que l\'application l\'active.</string>
+    <string name="connection_issue_banner_local_hotspot">Cet appareil n’a pas pu démarrer son propre point d’accès, donc votre téléphone n’avait aucun réseau à rejoindre. Appuyez pour activer « Utiliser le point d’accès du système ».</string>
+    <string name="use_system_hotspot">Utiliser le point d’accès du système</string>
+    <string name="use_system_hotspot_summary">Désactivé : l’application démarre son propre point d’accès et ne demande aucune configuration.</string>
+    <string name="use_system_hotspot_help">Désactivé : sur Android 8 et versions ultérieures, l’application démarre son propre point d’accès local et il n’y a rien à configurer. Les lignes du nom, du mot de passe, de l’interface, de la bande et du canal sont alors sans effet, donc masquées. Vos valeurs restent enregistrées. Activé : l’application utilise le point d’accès de cet appareil comme avant, et vous pouvez saisir le nom, le mot de passe et l’interface manuellement.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Cet appareil n\'a pas pu créer le réseau Wi-Fi Direct pour votre téléphone. Essayez de le déconnecter des autres réseaux Wi-Fi ou appuyez pour utiliser son point d\'accès à la place.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Une autre application désactive sans cesse le Wi-Fi Direct, souvent une application de projection préinstallée comme ZLink ou CarLife. Désactivez-la ou appuyez pour utiliser le point d\'accès à la place.</string>
     <string name="connection_issue_banner_hotspot_config">Cet appareil ne veut pas partager le nom et le mot de passe de son point d\'accès avec l\'application. Appuyez pour les saisir manuellement.</string>
@@ -1440,11 +1445,9 @@
     <string name="native_driver_selection_mode_off">Désactivé</string>
     <string name="native_driver_selection_mode_auto">Auto</string>
     <string name="native_driver_selection_mode_always">Toujours demander</string>
-    <string name="native_driver_selection_help">Choisit quand l\'application demande quel téléphone utiliser. Désactivé : jamais à l\'ouverture, et le bouton WiFi connecte le téléphone le plus probable. Auto : seulement si elle ne reconnaît pas le conducteur. Avec un seul téléphone connecté en Bluetooth, elle prend celui-là. Toujours demander : à chaque ouverture si plusieurs téléphones sont associés. Le plus probable est le téléphone connecté, puis « Téléphone préféré », puis le dernier utilisé.</string>
+    <string name="native_driver_selection_help">Choisit quand l\'application demande quel téléphone utiliser. Désactivé : ne demande jamais, et le bouton WiFi connecte le téléphone le plus probable. Auto : demande seulement si plusieurs téléphones sont associés. Avec un seul téléphone connecté en Bluetooth, ou un seul téléphone connu, elle prend celui-là. Toujours demander : demande à chaque démarrage si plusieurs téléphones sont associés. Tant que la liste est ouverte, aucun téléphone ne se connecte avant votre choix ou la fin du compte à rebours. Si deux téléphones sont connectés, le plus probable est le plus haut dans la liste des téléphones.</string>
     <string name="native_driver_selection_timeout">Compte à rebours de connexion auto</string>
     <string name="native_driver_selection_timeout_help">Quand la liste des conducteurs s\'ouvre, elle fait un compte à rebours puis se connecte au téléphone le plus probable. Ce réglage définit le compte à rebours, de 3 à 30 secondes. Touchez un téléphone avant la fin pour le choisir vous-même.</string>
-    <string name="native_driver_preferred_device">Téléphone préféré</string>
-    <string name="native_driver_preferred_device_help">Le téléphone que l\'application choisit en premier quand plusieurs téléphones associés peuvent être le conducteur. Si un seul téléphone est connecté en Bluetooth, l\'application choisit celui-là. Avec « Aucun », elle choisit le dernier téléphone connecté. La liste n\'affiche que des téléphones.</string>
     <string name="switch_driver">Changer de téléphone</string>
     <string name="driver_device_connected">Dans le véhicule / Connecté</string>
     <string name="driver_device_paired">Associé</string>
@@ -1458,12 +1461,14 @@
     <string name="no_paired_bt_devices">Aucun appareil Bluetooth associé</string>
     <string name="auto_disconnect_bt_label">Déconnexion auto via Bluetooth</string>
     <string name="select_bt_disconnect_device">Sélectionner l\'appareil Bluetooth à surveiller</string>
-    <string name="native_poke_bt_label">Appareil à réveiller pour Android Auto sans fil</string>
-    <string name="native_poke_bt_help">En mode sans fil « Android Auto natif », cet appareil réveille Android Auto sur le téléphone. Il se connecte un instant au profil mains libres Bluetooth du téléphone, puis le téléphone lance sa configuration sans fil. Choisissez ici votre téléphone. La liste n\'affiche que des téléphones. Sans choix, la ligne ci-dessous décide si tous les appareils associés sont réveillés.</string>
-    <string name="select_bt_poke_device">Sélectionner l\'appareil Bluetooth à réveiller</string>
-    <string name="native_poke_all_paired_label">Réveiller tous les appareils associés</string>
-    <string name="native_poke_all_paired_description">Si aucun appareil n\'est choisi ci-dessus, l\'application se connecte brièvement à chaque appareil associé pour lancer Android Auto. Désactivez cette option pour ne réveiller aucun appareil tant que vous n\'en avez pas choisi un.</string>
-    <string name="native_poke_all_paired_summary">Si aucun appareil n\'est choisi, réveille tous les appareils associés.</string>
+    <string name="native_phones_label">Téléphones pour Android Auto sans fil</string>
+    <string name="native_phones_help">En mode Native Android Auto, cet appareil réveille Android Auto sur le téléphone via le profil mains libres Bluetooth du téléphone. Classez vos téléphones dans l\'ordre où ils doivent être essayés. Le premier est le téléphone préféré. Vient ensuite un téléphone déjà connecté auparavant, puis chaque autre téléphone associé. La liste décide aussi quel téléphone se connecte en premier. Tant qu\'un téléphone placé plus haut dans la liste est connecté en Bluetooth, un téléphone plus bas ou absent de la liste attend jusqu\'à 20 secondes.</string>
+    <string name="native_phones_all">Chaque téléphone associé est réveillé, le plus récent d\'abord</string>
+    <string name="native_phones_edit">Modifier les téléphones</string>
+    <string name="native_phones_empty_message">Aucun téléphone dans la liste. Chaque téléphone associé est réveillé, le plus récent d\'abord.</string>
+    <string name="native_phones_only_label">Uniquement ces téléphones</string>
+    <string name="native_phones_only_summary">Ne réveiller et ne proposer que les téléphones listés ci-dessus.</string>
+    <string name="native_phones_only_help">Si cette option est activée, l\'appareil ne réveille de lui-même que les téléphones de la liste ci-dessus. Un téléphone choisi à la main est quand même réveillé. Si la liste est vide, ce réglage n\'a aucun effet.</string>
     <string name="auto_disconnect_bt_delay_label">Délai avant déconnexion</string>
     <string name="auto_disconnect_bt_delay_help">Définit combien de temps l\'application attend, après la disparition du Bluetooth d\'un appareil surveillé, avant de terminer la session. Si l\'appareil revient dans ce délai, la session continue. Réglez quelques secondes si la liaison coupe un instant pendant que ses profils se reconnectent. 0 termine la session aussitôt. La limite est de 3600 secondes.</string>
     <string name="auto_disconnect_bt_delay_value">%1$d s</string>
@@ -1947,4 +1952,7 @@
     <string name="home_hotspot_not_found">Aucun Wi-Fi connecté. Le point d’accès du téléphone est-il activé ?</string>
     <string name="home_wifi_hotspot_hint">Point d’accès du téléphone activé ?</string>
     <string name="home_wifi_off_hint">Activez-le pour vous connecter</string>
+    <string name="hide_exit_button_label">Masquer le bouton de sortie</string>
+    <string name="hide_exit_button_summary">Demander à Android Auto de masquer la flèche de retour à la voiture.</string>
+    <string name="hide_exit_button_help">Demande à Android Auto de ne pas afficher le bouton flèche de retour à la voiture en haut de la barre (GAL 5.0+). S\'applique à la prochaine connexion.</string>
 </resources>

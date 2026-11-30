@@ -63,6 +63,7 @@ class SettingsPendingCopy {
     var wifiConnectionMode: WifiLauncherMode? = null
     var helperConnectionStrategy: HelperStrategy? = null
     var autoEnableHotspot: Boolean? = null
+    var useSystemHotspot: Boolean? = null
     var headunitServerNetwork: HeadunitServerNetwork? = null
     var headunitServerAutoWifiScan: Boolean? = null
     var waitForWifi: Boolean? = null
@@ -76,9 +77,8 @@ class SettingsPendingCopy {
     var nativeApTransport: NativeStrategy? = null
     var nativeDriverSelectionMode: NativeDriverSelectionPolicy.Mode? = null
     var nativeDriverSelectionTimeout: Int? = null
-    var nativePreferredDeviceMac: String? = null
-    var nativePokeBtMacs: Set<String>? = null
-    var nativePokeAllPaired: Boolean? = null
+    var nativePhonesList: List<String>? = null
+    var nativeOnlyListedPhones: Boolean? = null
     var wifiDirectBand: Int? = null
     var wifiDirectStableIdentity: Boolean? = null
     var wifiDirectGroupIdentity: StoredP2pIdentity? = null
@@ -116,6 +116,7 @@ class SettingsPendingCopy {
     var hideBatteryLevel: Boolean? = null
     var hidePhoneSignal: Boolean? = null
     var hideClock: Boolean? = null
+    var hideExitButton: Boolean? = null
 
     fun loadFrom(settings: Settings) {
         useGps = settings.useGpsForNavigation
@@ -164,6 +165,7 @@ class SettingsPendingCopy {
         wifiConnectionMode = settings.wifiConnectionMode
         helperConnectionStrategy = settings.helperConnectionStrategy
         autoEnableHotspot = settings.autoEnableHotspot
+        useSystemHotspot = settings.useSystemHotspot
         headunitServerNetwork = settings.headunitServerNetwork
         headunitServerAutoWifiScan = settings.headunitServerAutoWifiScan
         waitForWifi = settings.waitForWifiBeforeWifiDirect
@@ -177,9 +179,8 @@ class SettingsPendingCopy {
         nativeApTransport = settings.nativeApStrategy
         nativeDriverSelectionMode = settings.nativeDriverSelectionMode
         nativeDriverSelectionTimeout = settings.nativeDriverSelectionTimeoutSec
-        nativePreferredDeviceMac = settings.nativePreferredDeviceMac
-        nativePokeBtMacs = settings.nativePokeBtMacs
-        nativePokeAllPaired = settings.nativePokeAllPairedDevices
+        nativePhonesList = settings.nativePhonesList
+        nativeOnlyListedPhones = settings.nativeOnlyListedPhones
         wifiDirectBand = settings.wifiDirectBand
         wifiDirectStableIdentity = settings.wifiDirectStableIdentity
         wifiDirectGroupIdentity = settings.wifiDirectGroupIdentity
@@ -217,6 +218,7 @@ class SettingsPendingCopy {
         hideBatteryLevel = settings.hideBatteryLevel
         hidePhoneSignal = settings.hidePhoneSignal
         hideClock = settings.hideClock
+        hideExitButton = settings.hideExitButton
     }
 
     fun differsFrom(settings: Settings): Boolean =
@@ -266,6 +268,7 @@ class SettingsPendingCopy {
         wifiConnectionMode != settings.wifiConnectionMode ||
         helperConnectionStrategy != settings.helperConnectionStrategy ||
         autoEnableHotspot != settings.autoEnableHotspot ||
+        useSystemHotspot != settings.useSystemHotspot ||
         headunitServerNetwork != settings.headunitServerNetwork ||
         headunitServerAutoWifiScan != settings.headunitServerAutoWifiScan ||
         waitForWifi != settings.waitForWifiBeforeWifiDirect ||
@@ -279,9 +282,8 @@ class SettingsPendingCopy {
         nativeApTransport != settings.nativeApStrategy ||
         nativeDriverSelectionMode != settings.nativeDriverSelectionMode ||
         nativeDriverSelectionTimeout != settings.nativeDriverSelectionTimeoutSec ||
-        nativePreferredDeviceMac != settings.nativePreferredDeviceMac ||
-        nativePokeBtMacs != settings.nativePokeBtMacs ||
-        nativePokeAllPaired != settings.nativePokeAllPairedDevices ||
+        nativePhonesList != settings.nativePhonesList ||
+        nativeOnlyListedPhones != settings.nativeOnlyListedPhones ||
         wifiDirectBand != settings.wifiDirectBand ||
         wifiDirectStableIdentity != settings.wifiDirectStableIdentity ||
         wifiDirectGroupIdentity != settings.wifiDirectGroupIdentity ||
@@ -318,5 +320,6 @@ class SettingsPendingCopy {
         systemVolumeOffset != settings.systemVolumeOffset ||
         hideBatteryLevel != settings.hideBatteryLevel ||
         hidePhoneSignal != settings.hidePhoneSignal ||
-        hideClock != settings.hideClock
+        hideClock != settings.hideClock ||
+        hideExitButton != settings.hideExitButton
 }

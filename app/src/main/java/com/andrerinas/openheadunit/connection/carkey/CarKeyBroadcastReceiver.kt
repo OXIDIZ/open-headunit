@@ -8,6 +8,8 @@ import android.view.KeyEvent
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import com.andrerinas.openheadunit.App
+import com.andrerinas.openheadunit.input.LockedInputPolicy
+import com.andrerinas.openheadunit.input.ProjectionKeyPolicy
 import com.andrerinas.openheadunit.utils.AppLog
 
 /**
@@ -50,49 +52,51 @@ class CarKeyBroadcastReceiver : BroadcastReceiver(), CarKeyReceiver {
 
     override fun onReceive(context: Context, intent: Intent?) {
         val action = intent?.action ?: return
+        if (action !in ACTIONS) return
         AppLog.i("CarKeyReceiver: Handling intent action: $action")
 
         // Broadcast for KeymapFragment debugger (raw intent data)
-        context.sendBroadcast(Intent("com.andrerinas.openheadunit.DEBUG_KEY").apply {
+        context.sendBroadcast(Intent(CarKeyReceiver.DEBUG_KEY_ACTION).apply {
             setPackage(context.packageName)
             putExtra("action", action)
             intent.extras?.let { putExtras(it) }
         })
 
-        // Try to abort broadcast to prevent other apps (like built-in radio) from reacting,
-        // but ONLY while an active Android Auto projection session is ongoing.
-        if (isOrderedBroadcast && App.provide(context).commManager.isConnected) {
-            abortBroadcast()
+        val event = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_KEY_EVENT, KeyEvent::class.java)
+        val command = intent.getStringExtra("command") ?: intent.getStringExtra("cmd")
+        val keyCode = event?.keyCode ?: if (command == null) {
+            intent.getIntExtra("keycode", -1).takeIf { it > 0 }
+                ?: intent.getIntExtra("key_code", -1).takeIf { it > 0 }
+        } else null
+
+        if (isOrderedBroadcast) {
+            val app = App.provide(context)
+            if (app.commManager.isConnected && !ProjectionKeyPolicy.firmwareKeepsKey(
+                    keyCode, app.settings.keyBindings, app.settings.volumeKeysToPhone,
+                    LockedInputPolicy.engaged, app.commManager.keyLearning?.invoke() == true
+                )) {
+                abortBroadcast()
+            }
         }
 
-        // 1. Standard / OEM Media Button extraction (already has KeyEvent with proper DOWN/UP)
-        if (action.endsWith("MEDIA_BUTTON") || action.endsWith("KEY_EVENT")) {
-            val event = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_KEY_EVENT, KeyEvent::class.java)
-            if (event != null) {
-                if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
-                    handleKey(context, event.keyCode, true)
-                } else if (event.action == KeyEvent.ACTION_UP) {
-                    handleKey(context, event.keyCode, false)
-                }
-            } else {
-                val cmd = intent.getStringExtra("command") ?: intent.getStringExtra("cmd")
-                val key = intent.getIntExtra("keycode", -1).takeIf { it > 0 }
-                    ?: intent.getIntExtra("key_code", -1).takeIf { it > 0 }
-
-                if (cmd != null) {
-                    when (cmd.lowercase()) {
-                        "next", "skip_next", "skip" -> handleClick(context, KeyEvent.KEYCODE_MEDIA_NEXT)
-                        "previous", "skip_previous", "prev" -> handleClick(context, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
-                        "play", "start" -> handleClick(context, KeyEvent.KEYCODE_MEDIA_PLAY)
-                        "pause" -> handleClick(context, KeyEvent.KEYCODE_MEDIA_PAUSE)
-                        "togglepause", "playpause" -> handleClick(context, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
-                    }
-                } else if (key != null) {
-                    handleClick(context, key)
-                }
+        if (event != null) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                handleKey(context, event.keyCode, true, downTime = event.downTime)
+            } else if (event.action == KeyEvent.ACTION_UP) {
+                handleKey(context, event.keyCode, false, downTime = event.downTime)
             }
             return
         }
 
+        val click = when (command?.lowercase()) {
+            "next", "skip_next", "skip" -> KeyEvent.KEYCODE_MEDIA_NEXT
+            "previous", "skip_previous", "prev" -> KeyEvent.KEYCODE_MEDIA_PREVIOUS
+            "play", "start" -> KeyEvent.KEYCODE_MEDIA_PLAY
+            "pause" -> KeyEvent.KEYCODE_MEDIA_PAUSE
+            "togglepause", "playpause" -> KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+            null -> keyCode
+            else -> null
+        }
+        if (click != null) handleClick(context, click)
     }
 }

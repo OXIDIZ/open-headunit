@@ -94,8 +94,8 @@ android {
         applicationId = "com.geely.headunitrevived"
         minSdk = 16
         targetSdk = 36
-        versionCode = 125
-        versionName = "4.1.0-beta2"
+        versionCode = 126
+        versionName = "4.1.0-beta3"
         setProperty("archivesBaseName", "${applicationId}_${versionName}")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled = true

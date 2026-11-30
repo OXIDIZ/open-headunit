@@ -363,7 +363,7 @@
     <string name="auto_connect_help">Các phương thức này chạy tự động khi mở ứng dụng. Bật các mục mong muốn rồi kéo để sắp thứ tự. Phương thức đầu tiên thành công sẽ được dùng.</string>
     <string name="auto_connect_screen_help">Đặt cách ứng dụng tự kết nối khi mở. Bật các phương thức bạn muốn và kéo chúng theo thứ tự thử. Phương thức thành công đầu tiên được dùng. Độ trễ cho Wi-Fi thời gian khởi động trên thiết bị chậm. Không mục nào ở đây thay đổi kết nối do bạn tự bắt đầu. Lưu sẽ áp dụng các thay đổi.</string>
     <string name="dpi_screen_help">Đặt mật độ điểm ảnh mà Android Auto dùng để vẽ. DPI cao hơn làm biểu tượng và chữ lớn hơn, nên màn hình chứa được ít hơn. DPI thấp hơn làm chúng nhỏ hơn, nên chứa được nhiều hơn. Tự động dùng mật độ của thiết bị này. Giá trị mới áp dụng từ lần kết nối tiếp theo.</string>
-    <string name="keymap_screen_help">Gán các phím và nút của thiết bị này cho thao tác: một phím Android Auto, một thao tác trên màn hình chiếu hoặc mở một ứng dụng. Chạm Thêm phép gán phím, nhấn phím rồi chọn thao tác. Chạm vào một phép gán để đổi hoặc xóa. Đặt lại xóa mọi phép gán.</string>
+    <string name="keymap_screen_help">Gán các phím và nút của thiết bị này cho thao tác: một phím Android Auto, một thao tác trên màn hình chiếu hoặc mở một ứng dụng. Chạm Thêm phép gán phím, nhấn phím rồi chọn thao tác. Chạm vào một phép gán để đổi hoặc xóa. Không làm gì bỏ qua phím trên mọi đường vật lý. Đặt lại xóa mọi phép gán.</string>
     <string name="customization_screen_help">Đổi giao diện màn hình chính của ứng dụng này: ảnh nền, màu sắc và kích thước của bốn nút, cùng cỡ chữ. Cài đặt ban đêm điều khiển nền ở chế độ tối. Không mục nào đổi những gì Android Auto hiển thị trên màn hình chiếu.</string>
     <string name="loading_screen_screen_help">Đặt hình ảnh hoặc video ngắn hiển thị khi Android Auto khởi động. Chọn hình ảnh hoặc video tối đa 10 MB, co giãn cho vừa màn hình và lặp lại các hoạt ảnh ngắn. Bạn cũng có thể ẩn chữ khởi động. Xóa sẽ về màn hình mặc định.</string>
     <string name="auto_connect_priority">Ưu tiên %d</string>
@@ -492,6 +492,7 @@
     <string name="key_assigned">Đã gán \'%1$s\' cho \'%2$s\'</string>
     <string name="action_picker_title">Chọn thao tác</string>
     <string name="action_remove_binding">Xóa phép gán</string>
+    <string name="key_do_nothing">Không làm gì</string>
     <string name="action_section_projection">Màn hình chiếu</string>
     <string name="action_section_aa_keys">Phím Android Auto</string>
     <string name="action_section_apps">Ứng dụng</string>
@@ -1268,6 +1269,10 @@
     <string name="connection_issue_banner_bt_silent">Điện thoại đã kết nối qua Bluetooth, nhưng Bluetooth của thiết bị này không thể gửi được gì. Nhấn để chọn chế độ không cần đến nó, chẳng hạn như Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Điện thoại không biết cần tham gia mạng nào, vì thiết bị này không chia sẻ địa chỉ WiFi của nó. Bật Vị trí, hoặc nhấn để nhập địa chỉ thủ công.</string>
     <string name="connection_issue_banner_hotspot_off">Điểm phát sóng của thiết bị này đang tắt nên điện thoại không có mạng để kết nối. Hãy bật nó, hoặc nhấn để ứng dụng tự bật.</string>
+    <string name="connection_issue_banner_local_hotspot">Thiết bị này không thể bật điểm phát sóng riêng nên điện thoại không có mạng để kết nối. Nhấn để bật “Dùng điểm phát sóng của hệ thống”.</string>
+    <string name="use_system_hotspot">Dùng điểm phát sóng của hệ thống</string>
+    <string name="use_system_hotspot_summary">Đang tắt: ứng dụng tự bật điểm phát sóng riêng và không cần thiết lập.</string>
+    <string name="use_system_hotspot_help">Đang tắt: trên Android 8 trở lên, ứng dụng tự bật điểm phát sóng cục bộ riêng và không cần thiết lập gì. Khi đó các hàng tên, mật khẩu, giao diện, băng tần và kênh không có tác dụng nên được ẩn. Các giá trị của bạn vẫn được lưu. Đang bật: ứng dụng dùng điểm phát sóng của thiết bị này như trước, và bạn có thể tự đặt tên, mật khẩu và giao diện.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Thiết bị này không thể tạo mạng WiFi Direct cho điện thoại. Hãy thử ngắt kết nối khỏi WiFi khác, hoặc nhấn để dùng điểm phát sóng thay thế.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Một ứng dụng khác liên tục tắt WiFi Direct, thường là ứng dụng chiếu màn hình cài sẵn như ZLink hoặc CarLife. Hãy tắt nó, hoặc nhấn để dùng điểm phát sóng thay thế.</string>
     <string name="connection_issue_banner_hotspot_config">Thiết bị này không chia sẻ tên và mật khẩu điểm phát sóng với ứng dụng. Nhấn để nhập thủ công.</string>
@@ -1388,11 +1393,9 @@
     <string name="native_driver_selection_mode_off">Đã tắt</string>
     <string name="native_driver_selection_mode_auto">Tự động</string>
     <string name="native_driver_selection_mode_always">Luôn hỏi</string>
-    <string name="native_driver_selection_help">Chọn lúc ứng dụng hỏi dùng điện thoại nào. Đã tắt: không bao giờ hỏi khi mở, và nút WiFi kết nối điện thoại có khả năng nhất. Tự động: chỉ hỏi khi không xác định được điện thoại của tài xế. Nếu chỉ một điện thoại kết nối qua Bluetooth thì dùng điện thoại đó. Luôn hỏi: hỏi mỗi lần mở khi có nhiều điện thoại đã ghép nối. Điện thoại có khả năng nhất là điện thoại đang kết nối, rồi “Điện thoại ưu tiên”, rồi điện thoại dùng gần nhất.</string>
+    <string name="native_driver_selection_help">Chọn lúc ứng dụng hỏi dùng điện thoại nào. Đã tắt: không bao giờ hỏi, và nút WiFi kết nối điện thoại có khả năng nhất. Tự động: chỉ hỏi khi có nhiều hơn một điện thoại đã ghép nối. Nếu một điện thoại kết nối qua Bluetooth, hoặc chỉ biết một điện thoại, thì dùng điện thoại đó. Luôn hỏi: hỏi mỗi lần khởi động khi có nhiều điện thoại đã ghép nối. Khi danh sách đang mở, không điện thoại nào kết nối cho đến khi bạn chọn một điện thoại hoặc đếm ngược kết thúc. Nếu có hai điện thoại đang kết nối, điện thoại có khả năng nhất là điện thoại cao hơn trong danh sách điện thoại.</string>
     <string name="native_driver_selection_timeout">Đếm ngược tự động kết nối</string>
     <string name="native_driver_selection_timeout_help">Khi danh sách điện thoại điều khiển mở ra, nó đếm ngược rồi kết nối với điện thoại có khả năng nhất. Mục này đặt thời gian đếm ngược, từ 3 đến 30 giây. Chạm vào một điện thoại trước khi hết giờ để tự chọn.</string>
-    <string name="native_driver_preferred_device">Điện thoại ưu tiên</string>
-    <string name="native_driver_preferred_device_help">Điện thoại mà ứng dụng chọn trước khi có nhiều điện thoại đã ghép nối có thể làm điện thoại điều khiển. Nếu chỉ một điện thoại kết nối qua Bluetooth, ứng dụng chọn điện thoại đó. Với Không có, ứng dụng chọn điện thoại kết nối gần nhất. Danh sách chỉ hiện điện thoại.</string>
     <string name="switch_driver">Chuyển điện thoại</string>
     <string name="driver_device_connected">Trong xe / Đã kết nối</string>
     <string name="driver_device_paired">Đã ghép đôi</string>
@@ -1406,12 +1409,14 @@
     <string name="no_paired_bt_devices">Không tìm thấy thiết bị Bluetooth đã ghép nối</string>
     <string name="auto_disconnect_bt_label">Tự động ngắt kết nối khi mất Bluetooth</string>
     <string name="select_bt_disconnect_device">Chọn thiết bị Bluetooth cần theo dõi</string>
-    <string name="native_poke_bt_label">Thiết bị cần đánh thức cho Android Auto không dây</string>
-    <string name="native_poke_bt_help">Ở chế độ Android Auto gốc, thiết bị này đánh thức Android Auto trên điện thoại. Nó kết nối chốc lát với hồ sơ rảnh tay Bluetooth của điện thoại, rồi điện thoại bắt đầu thiết lập không dây. Chọn điện thoại của bạn ở đây. Danh sách chỉ hiện điện thoại. Nếu không chọn gì, hàng bên dưới quyết định có đánh thức mọi thiết bị đã ghép nối hay không.</string>
-    <string name="select_bt_poke_device">Chọn thiết bị Bluetooth cần đánh thức</string>
-    <string name="native_poke_all_paired_label">Đánh thức tất cả thiết bị đã ghép nối</string>
-    <string name="native_poke_all_paired_description">Nếu không chọn thiết bị ở trên, ứng dụng sẽ kết nối ngắn tới mọi thiết bị đã ghép nối để khởi động Android Auto. Hãy tắt tùy chọn này để không đánh thức thiết bị nào cho đến khi bạn chọn một thiết bị.</string>
-    <string name="native_poke_all_paired_summary">Khi chưa chọn thiết bị, đánh thức mọi thiết bị đã ghép nối.</string>
+    <string name="native_phones_label">Điện thoại cho Android Auto không dây</string>
+    <string name="native_phones_help">Ở chế độ Native Android Auto, thiết bị này đánh thức Android Auto trên điện thoại qua hồ sơ rảnh tay Bluetooth của điện thoại. Hãy xếp các điện thoại theo thứ tự bạn muốn thử. Điện thoại đầu tiên là điện thoại ưu tiên. Tiếp theo là điện thoại từng kết nối trước đó, rồi đến mọi điện thoại đã ghép nối còn lại. Danh sách này cũng quyết định điện thoại nào kết nối trước. Khi một điện thoại cao hơn trong danh sách đang kết nối qua Bluetooth, điện thoại thấp hơn hoặc không có trong danh sách chờ tối đa 20 giây.</string>
+    <string name="native_phones_all">Đánh thức mọi điện thoại đã ghép nối, gần nhất trước</string>
+    <string name="native_phones_edit">Sửa danh sách điện thoại</string>
+    <string name="native_phones_empty_message">Chưa có điện thoại nào trong danh sách. Mọi điện thoại đã ghép nối đều được đánh thức, gần nhất trước.</string>
+    <string name="native_phones_only_label">Chỉ các điện thoại này</string>
+    <string name="native_phones_only_summary">Chỉ đánh thức và chọn các điện thoại trong danh sách ở trên.</string>
+    <string name="native_phones_only_help">Khi bật, thiết bị tự động chỉ đánh thức các điện thoại trong danh sách ở trên. Điện thoại bạn chọn thủ công vẫn được đánh thức. Nếu danh sách trống, công tắc này không có tác dụng.</string>
     <string name="auto_disconnect_bt_delay_label">Chờ trước khi ngắt kết nối</string>
     <string name="auto_disconnect_bt_delay_help">Đặt thời gian ứng dụng chờ sau khi Bluetooth của thiết bị được theo dõi biến mất, trước khi kết thúc phiên. Nếu thiết bị quay lại trong thời gian đó, phiên vẫn tiếp tục. Đặt vài giây nếu kết nối ngắt chốc lát trong lúc các hồ sơ kết nối lại. 0 kết thúc phiên ngay. Giới hạn là 3600 giây.</string>
     <string name="auto_disconnect_bt_delay_value">%1$d giây</string>
@@ -1908,4 +1913,7 @@
     <string name="home_hotspot_not_found">Chưa kết nối WiFi. Điểm phát của điện thoại đã bật chưa?</string>
     <string name="home_wifi_hotspot_hint">Điểm phát của điện thoại đã bật chưa?</string>
     <string name="home_wifi_off_hint">Bật lên để kết nối</string>
+    <string name="hide_exit_button_label">Ẩn nút thoát</string>
+    <string name="hide_exit_button_summary">Yêu cầu Android Auto ẩn mũi tên quay lại xe trên thanh trạng thái.</string>
+    <string name="hide_exit_button_help">Yêu cầu Android Auto không hiển thị nút mũi tên quay lại xe ở đầu thanh (GAL 5.0+). Áp dụng cho lần kết nối tiếp theo.</string>
 </resources>

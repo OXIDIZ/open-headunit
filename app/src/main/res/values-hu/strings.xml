@@ -343,7 +343,7 @@
     <string name="auto_connect_help">Ezek a módszerek automatikusan futnak az alkalmazás megnyitásakor. Engedélyezze a kívántakat, majd húzással állítsa be a sorrendjüket. Az alkalmazás az első sikeres, engedélyezett módszert használja.</string>
     <string name="auto_connect_screen_help">Megadja, hogyan csatlakozik az alkalmazás magától megnyitáskor. Kapcsolja be a kívánt módszereket, és húzza őket a kipróbálás sorrendjébe. Az első sikeres módszer lesz használva. A késleltetés időt ad a Wi-Fi-nek az ébredésre egy lassú fejegységen. Semmi sem módosítja az Ön által indított csatlakozást. A Mentés alkalmazza a módosításokat.</string>
     <string name="dpi_screen_help">Megadja a képsűrűséget, amellyel az Android Auto rajzol. A magasabb DPI nagyobbra veszi az ikonokat és a szöveget, így kevesebb fér a képernyőre. Az alacsonyabb DPI kisebbre veszi őket, így több fér rá. Az Automatikus ennek az eszköznek a sűrűségét használja. Az új érték a következő csatlakozáskor lép érvénybe.</string>
-    <string name="keymap_screen_help">A fejegység billentyűit és gombjait műveletekhez rendeli: Android Auto gombhoz, a kivetítési képernyő egy műveletéhez vagy egy alkalmazás indításához. Koppintson a Gomb hozzárendelése elemre, nyomja meg a gombot, majd válassza ki a műveletet. Egy hozzárendelésre koppintva módosíthatja vagy törölheti. A Visszaállítás minden hozzárendelést töröl.</string>
+    <string name="keymap_screen_help">A fejegység billentyűit és gombjait műveletekhez rendeli: Android Auto gombhoz, a kivetítési képernyő egy műveletéhez vagy egy alkalmazás indításához. Koppintson a Gomb hozzárendelése elemre, nyomja meg a gombot, majd válassza ki a műveletet. Egy hozzárendelésre koppintva módosíthatja vagy törölheti. A Nincs művelet minden fizikai úton figyelmen kívül hagyja a gombot. A Visszaállítás minden hozzárendelést töröl.</string>
     <string name="customization_screen_help">Módosítja az alkalmazás kezdőképernyőjének megjelenését: a háttérképet, a négy gomb színeit és méretét, valamint a szövegméretet. Az éjszakai beállítás a sötét mód hátterét szabályozza. Ezek egyike sem változtatja meg, amit az Android Auto a kivetítésen mutat.</string>
     <string name="loading_screen_screen_help">Megadja az Android Auto indulásakor látható képet vagy rövid videót. Válasszon legfeljebb 10 MB-os képet vagy videót, igazítsa a képernyőhöz, és ismételje a rövid animációkat. Az induló szöveget is elrejtheti. Az Eltávolítás visszaállítja az alapértelmezett képernyőt.</string>
     <string name="auto_connect_priority">Prioritás %d</string>
@@ -451,6 +451,7 @@
     <string name="key_assigned">\'%1$s\' hozzárendelve ehhez: \'%2$s\'</string>
     <string name="action_picker_title">Művelet kiválasztása</string>
     <string name="action_remove_binding">Hozzárendelés törlése</string>
+    <string name="key_do_nothing">Nincs művelet</string>
     <string name="action_section_projection">Kivetítési képernyő</string>
     <string name="action_section_aa_keys">Android Auto gombok</string>
     <string name="action_section_apps">Alkalmazások</string>
@@ -1264,6 +1265,10 @@
     <string name="connection_issue_banner_bt_silent">A telefon Bluetoothon csatlakozott, de az egység Bluetooth-ja nem tudott semmit küldeni neki. Érintse meg, és válasszon olyan módot, amelyhez erre nincs szükség, például a Wireless Helpert.</string>
     <string name="connection_issue_banner_bssid">A telefon nem kapta meg, melyik hálózathoz csatlakozzon, mert az egység nem osztotta meg a Wi-Fi-címét. Kapcsolja be a Tartózkodási helyet, vagy érintse meg a cím kézi megadásához.</string>
     <string name="connection_issue_banner_hotspot_off">Az egység hotspotja ki van kapcsolva, ezért a telefonnak nem volt hálózata, amelyhez csatlakozhatott volna. Kapcsolja be, vagy érintse meg, hogy az alkalmazás bekapcsolja.</string>
+    <string name="connection_issue_banner_local_hotspot">Az egység nem tudta elindítani a saját hotspotját, ezért a telefonnak nem volt hálózata, amelyhez csatlakozhatott volna. Érintse meg a „Rendszer-hotspot használata” bekapcsolásához.</string>
+    <string name="use_system_hotspot">Rendszer-hotspot használata</string>
+    <string name="use_system_hotspot_summary">Ki: az alkalmazás saját hotspotot indít, és nem igényel beállítást.</string>
+    <string name="use_system_hotspot_help">Ki: Android 8 és újabb rendszeren az alkalmazás saját helyi hotspotot indít, és semmit sem kell beállítani. A név, a jelszó, a felület, a sáv és a csatorna sora ekkor hatástalan, ezért rejtett. Az értékei megmaradnak. Be: az alkalmazás az egység saját hotspotját használja, mint korábban, a nevet, a jelszót és a felületet pedig kézzel állíthatja be.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Az egység nem tudta létrehozni a Wi-Fi Direct hálózatot a telefon számára. Próbálja leválasztani más Wi-Fi-hálózatokról, vagy érintse meg a hotspotja használatához.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Egy másik alkalmazás folyamatosan kikapcsolja a Wi-Fi Directet, általában egy előre telepített vetítőalkalmazás, például a ZLink vagy a CarLife. Tiltsa le, vagy érintse meg a hotspot használatához.</string>
     <string name="connection_issue_banner_hotspot_config">Az egység nem osztja meg a hotspot nevét és jelszavát az alkalmazással. Érintse meg a kézi megadásukhoz.</string>
@@ -1384,11 +1389,9 @@
     <string name="native_driver_selection_mode_off">Kikapcsolva</string>
     <string name="native_driver_selection_mode_auto">Automatikus</string>
     <string name="native_driver_selection_mode_always">Mindig kérdezzen</string>
-    <string name="native_driver_selection_help">Azt állítja be, mikor kérdez rá az alkalmazás, melyik telefont használja. Kikapcsolva: megnyitáskor sosem kérdez, a WiFi gomb a legvalószínűbb telefonhoz csatlakozik. Automatikus: csak akkor kérdez, ha nem tudja, melyik a sofőr telefonja. Ha egy telefon csatlakozik Bluetoothon, azt használja. Mindig kérdezzen: minden megnyitáskor kérdez, ha több telefon van párosítva. A legvalószínűbb a csatlakoztatott telefon, utána az „Elsődleges telefon”, végül az utoljára használt.</string>
+    <string name="native_driver_selection_help">Azt állítja be, mikor kérdez rá az alkalmazás, melyik telefont használja. Kikapcsolva: sosem kérdez, és a WiFi gomb a legvalószínűbb telefonhoz csatlakozik. Automatikus: csak akkor kérdez, ha egynél több telefon van párosítva. Ha egy telefon csatlakozik Bluetoothon, vagy csak egy telefon ismert, azt használja. Mindig kérdezzen: minden indításkor kérdez, ha több telefon van párosítva. Amíg a lista nyitva van, egyetlen telefon sem csatlakozik, amíg nem választ egyet, vagy le nem jár a visszaszámlálás. Ha két telefon csatlakozik, a legvalószínűbb a telefonlista feljebb lévő telefonja.</string>
     <string name="native_driver_selection_timeout">Visszaszámlálás az automatikus csatlakozásig</string>
     <string name="native_driver_selection_timeout_help">Amikor a sofőrlista megnyílik, visszaszámol, majd a legvalószínűbb telefonhoz csatlakozik. Ez a visszaszámlálást adja meg, 3 és 30 másodperc között. Koppintson egy telefonra a vége előtt, hogy Ön válassza ki.</string>
-    <string name="native_driver_preferred_device">Elsődleges telefon</string>
-    <string name="native_driver_preferred_device_help">A telefon, amelyet az alkalmazás elsőként választ, ha több párosított telefon is lehet a sofőré. Ha csak egy telefon csatlakozik Bluetoothon, az alkalmazás azt választja. A „Nincs” esetén az alkalmazás az utolsóként csatlakozott telefont választja. A lista csak telefonokat mutat.</string>
     <string name="switch_driver">Telefon váltása</string>
     <string name="driver_device_connected">A járműben / Csatlakozva</string>
     <string name="driver_device_paired">Párosítva</string>
@@ -1402,12 +1405,14 @@
     <string name="no_paired_bt_devices">Nem találhatók párosított Bluetooth-eszközök</string>
     <string name="auto_disconnect_bt_label">Automatikus leválasztás Bluetooth alapján</string>
     <string name="select_bt_disconnect_device">Válassza ki a figyelendő Bluetooth-eszközt</string>
-    <string name="native_poke_bt_label">Ébresztendő eszköz vezeték nélküli Android Auto-hoz</string>
-    <string name="native_poke_bt_help">A „Native Android Auto” módban ez az egység felébreszti az Android Autót a telefonon. Rövid időre csatlakozik a telefon Bluetooth kihangosító profiljához, és a telefon ezután elindítja a vezeték nélküli beállítást. Itt válassza ki a telefonját. A lista csak telefonokat mutat. Ha semmit nem választ, az alatta lévő sor dönti el, hogy minden párosított eszköz felébred-e.</string>
-    <string name="select_bt_poke_device">Válassza ki az ébresztendő Bluetooth-eszközt</string>
-    <string name="native_poke_all_paired_label">Összes párosított eszköz felébresztése</string>
-    <string name="native_poke_all_paired_description">Ha fent nincs eszköz kiválasztva, az Android Auto elindításához röviden csatlakozik az összes párosított eszközhöz. Kapcsolja ki, ha nem szeretne egyetlen eszközt sem ébreszteni, amíg ki nem választ egyet.</string>
-    <string name="native_poke_all_paired_summary">Ha nincs kiválasztott eszköz, felébreszti az összes párosított eszközt.</string>
+    <string name="native_phones_label">Telefonok a vezeték nélküli Android Autóhoz</string>
+    <string name="native_phones_help">Native Android Auto módban ez az egység a telefon Bluetooth kihangosító profilján keresztül felébreszti az Android Autót a telefonon. Sorolja fel a telefonokat abban a sorrendben, ahogyan kipróbálni szeretné őket. Az első telefon az elsődleges. Ezután az a telefon következik, amely korábban már csatlakozott, majd minden más párosított telefon. A lista azt is meghatározza, melyik telefon csatlakozik először. Amíg a lista egy feljebb lévő telefonja Bluetoothon csatlakozik, a lejjebb lévő vagy a listán nem szereplő telefon legfeljebb 20 másodpercet vár.</string>
+    <string name="native_phones_all">Minden párosított telefon felébred, a legutóbbi elsőként</string>
+    <string name="native_phones_edit">Telefonok szerkesztése</string>
+    <string name="native_phones_empty_message">Nincs telefon a listában. Minden párosított telefon felébred, a legutóbbi elsőként.</string>
+    <string name="native_phones_only_label">Csak ezek a telefonok</string>
+    <string name="native_phones_only_summary">Csak a fent felsorolt telefonokat ébreszti fel és választja ki.</string>
+    <string name="native_phones_only_help">Bekapcsolva az egység magától csak a fenti lista telefonjait ébreszti fel. A kézzel kiválasztott telefont továbbra is felébreszti. Üres lista esetén ennek a kapcsolónak nincs hatása.</string>
     <string name="auto_disconnect_bt_delay_label">Várakozás leválasztás előtt</string>
     <string name="auto_disconnect_bt_delay_help">Megadja, meddig vár az alkalmazás, miután egy figyelt eszköz Bluetooth-kapcsolata megszűnt, mielőtt befejezi a munkamenetet. Ha az eszköz ez alatt visszatér, a munkamenet folytatódik. Állítson be néhány másodpercet, ha a kapcsolat rövid időre megszakad, miközben a profiljai újracsatlakoznak. A 0 azonnal befejezi a munkamenetet. A korlát 3600 másodperc.</string>
     <string name="auto_disconnect_bt_delay_value">%1$d mp</string>
@@ -1902,4 +1907,7 @@
     <string name="home_hotspot_not_found">Nincs Wi-Fi kapcsolat. Be van kapcsolva a telefon hotspotja?</string>
     <string name="home_wifi_hotspot_hint">Be van kapcsolva a telefon hotspotja?</string>
     <string name="home_wifi_off_hint">Kapcsold be a csatlakozáshoz</string>
+    <string name="hide_exit_button_label">Kilépés gomb elrejtése</string>
+    <string name="hide_exit_button_summary">Az Android Auto megkérése a vissza az autóhoz nyíl elrejtésére.</string>
+    <string name="hide_exit_button_help">Megkéri az Android Autót, hogy ne jelenítse meg a sáv tetején lévő vissza az autóhoz nyíl gombot (GAL 5.0+). A következő csatlakozástól érvényes.</string>
 </resources>

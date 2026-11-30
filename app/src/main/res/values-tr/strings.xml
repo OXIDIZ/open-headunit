@@ -370,7 +370,7 @@
     <string name="auto_connect_help">Bu yöntemler uygulama açıldığında otomatik olarak çalışır. İstediklerinizi etkinleştirin, ardından sırayı ayarlamak için sürükleyin. Başarılı olan ilk etkin yöntem kullanılacaktır.</string>
     <string name="auto_connect_screen_help">Uygulamanın açılışta kendi kendine nasıl bağlanacağını belirler. İstediğiniz yöntemleri açın ve denenecekleri sıraya sürükleyin. Başarılı olan ilk yöntem kullanılır. Gecikme, yavaş bir ünitede Wi-Fi\'ye uyanma süresi tanır. Burada hiçbir şey sizin başlattığınız bağlantıyı değiştirmez. Kaydet değişiklikleri uygular.</string>
     <string name="dpi_screen_help">Android Auto\'nun çizim yaptığı piksel yoğunluğunu belirler. Yüksek DPI simgeleri ve metni büyütür, ekrana daha az şey sığar. Düşük DPI bunları küçültür, daha fazla şey sığar. Otomatik, bu cihazın yoğunluğunu kullanır. Yeni değer bir sonraki bağlantıda uygulanır.</string>
-    <string name="keymap_screen_help">Bu ünitenin tuşlarını ve düğmelerini eylemlere atar: bir Android Auto tuşu, yansıtma ekranı eylemi veya bir uygulamayı başlatma. Tuş ataması ekle\'ye dokunun, tuşa basın, ardından eylemi seçin. Değiştirmek veya kaldırmak için bir atamaya dokunun. Sıfırla tüm atamaları kaldırır.</string>
+    <string name="keymap_screen_help">Bu ünitenin tuşlarını ve düğmelerini eylemlere atar: bir Android Auto tuşu, yansıtma ekranı eylemi veya bir uygulamayı başlatma. Tuş ataması ekle\'ye dokunun, tuşa basın, ardından eylemi seçin. Değiştirmek veya kaldırmak için bir atamaya dokunun. Hiçbir şey yapma tuşu tüm fiziksel yollarda yok sayar. Sıfırla tüm atamaları kaldırır.</string>
     <string name="customization_screen_help">Bu uygulamanın ana ekranının görünümünü değiştirir: arka plan resmi, dört düğmenin renkleri ve boyutu ile metin boyutu. Gece ayarı, karanlık moddaki arka planı belirler. Bunların hiçbiri Android Auto\'nun yansıtmada gösterdiklerini değiştirmez.</string>
     <string name="loading_screen_screen_help">Android Auto başlarken gösterilen resmi veya kısa videoyu belirler. 10 MB\'a kadar bir resim ya da video seçin, ekrana sığacak şekilde ölçekleyin ve kısa animasyonları döngüye alın. Başlangıç metnini de gizleyebilirsiniz. Kaldır, varsayılan ekrana döner.</string>
     <string name="auto_connect_priority">Öncelik %d</string>
@@ -475,6 +475,7 @@
     <string name="key_assigned">\'%1$s\', \'%2$s\' tuşuna atandı</string>
     <string name="action_picker_title">Eylem seç</string>
     <string name="action_remove_binding">Atamayı kaldır</string>
+    <string name="key_do_nothing">Hiçbir şey yapma</string>
     <string name="action_section_projection">Yansıtma ekranı</string>
     <string name="action_section_aa_keys">Android Auto tuşları</string>
     <string name="action_section_apps">Uygulamalar</string>
@@ -1261,6 +1262,10 @@
     <string name="connection_issue_banner_bt_silent">Telefonunuz Bluetooth ile bağlandı ancak bu ünitenin Bluetooth\'u ona hiçbir şey gönderemedi. Buna ihtiyaç duymayan, Kablosuz Yardımcı gibi bir mod seçmek için dokunun.</string>
     <string name="connection_issue_banner_bssid">Bu ünite Wi-Fi adresini paylaşmadığından telefonunuz hangi ağa katılacağını öğrenemedi. Konumu açın veya adresi elle girmek için dokunun.</string>
     <string name="connection_issue_banner_hotspot_off">Bu ünitenin erişim noktası kapalı olduğundan telefonunuzun katılacağı bir ağ yoktu. Erişim noktasını açın veya uygulamanın açması için dokunun.</string>
+    <string name="connection_issue_banner_local_hotspot">Bu ünite kendi erişim noktasını başlatamadığından telefonunuzun katılacağı bir ağ yoktu. ‘Sistem erişim noktasını kullan’ seçeneğini açmak için dokunun.</string>
+    <string name="use_system_hotspot">Sistem erişim noktasını kullan</string>
+    <string name="use_system_hotspot_summary">Kapalı: uygulama kendi erişim noktasını başlatır ve kurulum gerektirmez.</string>
+    <string name="use_system_hotspot_help">Kapalı: Android 8 ve sonrasında uygulama kendi yerel erişim noktasını başlatır ve hiçbir şeyi kurmanız gerekmez. Ad, şifre, arayüz, bant ve kanal satırları bu durumda işe yaramaz, bu yüzden gizlenir. Değerleriniz kayıtlı kalır. Açık: uygulama bu ünitenin erişim noktasını eskisi gibi kullanır ve adı, şifreyi ve arayüzü elle ayarlayabilirsiniz.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Bu ünite telefonunuz için Wi-Fi Direct ağını oluşturamadı. Ünitenin diğer Wi-Fi ağlarıyla bağlantısını kesmeyi deneyin veya bunun yerine erişim noktasını kullanmak için dokunun.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Başka bir uygulama Wi-Fi Direct\'i sürekli kapatıyor. Bu genellikle ZLink veya CarLife gibi önceden yüklü bir yansıtma uygulamasıdır. Uygulamayı devre dışı bırakın veya bunun yerine erişim noktasını kullanmak için dokunun.</string>
     <string name="connection_issue_banner_hotspot_config">Bu ünite erişim noktasının adını ve şifresini uygulamayla paylaşmıyor. Elle girmek için dokunun.</string>
@@ -1381,11 +1386,9 @@
     <string name="native_driver_selection_mode_off">Devre Dışı</string>
     <string name="native_driver_selection_mode_auto">Otomatik</string>
     <string name="native_driver_selection_mode_always">Her Zaman Sor</string>
-    <string name="native_driver_selection_help">Birden fazla eşleşmiş telefon sürücü olabildiğinde uygulamanın hangi telefonun kullanılacağını ne zaman soracağını seçer. Devre Dışı: uygulama açılışta hiç sormaz, WiFi düğmesi en olası telefona bağlanır. Otomatik: uygulama yalnızca sürücünün hangi telefon olduğunu anlayamazsa sorar. Bluetooth ile tek telefon bağlıysa onu kullanır. Her Zaman Sor: birden fazla telefon eşleşmişse uygulama her açılışta sorar. En olası telefon bağlı olandır, sonra “Tercih Edilen Telefon”, sonra en son kullanılan.</string>
+    <string name="native_driver_selection_help">Birden fazla eşleşmiş telefon varsa uygulamanın hangi telefonun kullanılacağını ne zaman soracağını seçer. Devre Dışı: hiç sormaz ve WiFi düğmesi en olası telefona bağlanır. Otomatik: yalnızca birden fazla telefon eşleşmişse sorar. Bluetooth ile tek telefon bağlıysa ya da tek telefon biliniyorsa onu kullanır. Her Zaman Sor: birden fazla telefon eşleşmişse her başlangıçta sorar. Liste açıkken, siz bir telefon seçene veya geri sayım bitene kadar hiçbir telefon bağlanmaz. İki telefon bağlıysa en olası telefon, telefon listesinde daha üstte olandır.</string>
     <string name="native_driver_selection_timeout">Otomatik Bağlantı Geri Sayımı</string>
     <string name="native_driver_selection_timeout_help">Sürücü listesi açıldığında geri sayım yapar ve ardından en olası telefona bağlanır. Bu, 3 ile 30 saniye arasında geri sayımı ayarlar. Kendiniz seçmek için bitmeden önce bir telefona dokunun.</string>
-    <string name="native_driver_preferred_device">Tercih Edilen Telefon</string>
-    <string name="native_driver_preferred_device_help">Birden fazla eşleşmiş telefon sürücü olabildiğinde uygulamanın ilk seçtiği telefon. Bluetooth üzerinden yalnızca bir telefon bağlıysa uygulama onu seçer. Yok seçiliyse uygulama en son bağlanan telefonu seçer. Listede yalnızca telefonlar görünür.</string>
     <string name="switch_driver">Telefonu Değiştir</string>
     <string name="driver_device_connected">Araçta / Bağlı</string>
     <string name="driver_device_paired">Eşlendi</string>
@@ -1399,12 +1402,14 @@
     <string name="no_paired_bt_devices">Eşlenen Bluetooth cihazı bulunamadı</string>
     <string name="auto_disconnect_bt_label">Bluetooth ile otomatik bağlantı kesme</string>
     <string name="select_bt_disconnect_device">İzlenecek Bluetooth cihazını seçin</string>
-    <string name="native_poke_bt_label">Kablosuz Android Auto için uyandırılacak cihaz</string>
-    <string name="native_poke_bt_help">Yerel Android Auto modunda bu ünite telefondaki Android Auto\'yu uyandırır. Telefonun Bluetooth eller serbest profiline kısa süre bağlanır ve telefon ardından kablosuz kurulumunu başlatır. Telefonunuzu buradan seçin. Listede yalnızca telefonlar görünür. Hiçbir şey seçmezseniz aşağıdaki satır, eşleşmiş tüm cihazların uyandırılıp uyandırılmayacağını belirler.</string>
-    <string name="select_bt_poke_device">Uyandırılacak Bluetooth cihazını seçin</string>
-    <string name="native_poke_all_paired_label">Eşlenen tüm cihazları uyandır</string>
-    <string name="native_poke_all_paired_description">Yukarıda cihaz seçilmediğinde, Android Auto\'yu başlatmak için eşlenen tüm cihazlara kısa süreli bağlanır. Siz bir cihaz seçene kadar hiçbirini uyandırmaması için bunu kapatın.</string>
-    <string name="native_poke_all_paired_summary">Cihaz seçilmediyse eşleşmiş tüm cihazları uyandırır.</string>
+    <string name="native_phones_label">Kablosuz Android Auto için telefonlar</string>
+    <string name="native_phones_help">Native Android Auto modunda bu ünite, telefonun Bluetooth eller serbest profili üzerinden telefondaki Android Auto\'yu uyandırır. Telefonlarınızı denenmesini istediğiniz sırayla listeleyin. İlk telefon tercih edilen telefondur. Sonra daha önce bağlanmış bir telefon, ardından eşleşmiş diğer tüm telefonlar denenir. Liste ayrıca hangi telefonun önce bağlanacağını belirler. Listede daha üstteki bir telefon Bluetooth ile bağlıyken, daha alttaki veya listede olmayan telefon 20 saniyeye kadar bekler.</string>
+    <string name="native_phones_all">Eşleşmiş her telefon uyandırılır, en yeni olan önce</string>
+    <string name="native_phones_edit">Telefonları düzenle</string>
+    <string name="native_phones_empty_message">Listede telefon yok. Eşleşmiş her telefon uyandırılır, en yeni olan önce.</string>
+    <string name="native_phones_only_label">Yalnızca bu telefonlar</string>
+    <string name="native_phones_only_summary">Yalnızca yukarıda listelenen telefonları uyandır ve seç.</string>
+    <string name="native_phones_only_help">Açıkken ünite kendiliğinden yalnızca yukarıdaki listede bulunan telefonları uyandırır. Elle seçtiğiniz telefon yine uyandırılır. Liste boşsa bu anahtarın etkisi olmaz.</string>
     <string name="auto_disconnect_bt_delay_label">Bağlantıyı kesmeden önce bekle</string>
     <string name="auto_disconnect_bt_delay_help">İzlenen cihazın Bluetooth bağlantısı kaybolduktan sonra uygulamanın oturumu bitirmeden önce ne kadar bekleyeceğini belirler. Cihaz bu sürede geri gelirse oturum devam eder. Profiller yeniden bağlanırken bağlantı kısa süre kopuyorsa birkaç saniye ayarlayın. 0, oturumu hemen bitirir. Sınır 3600 saniyedir.</string>
     <string name="auto_disconnect_bt_delay_value">%1$d sn</string>
@@ -1901,4 +1906,7 @@
     <string name="home_hotspot_not_found">WiFi’ye bağlanılamadı. Telefonun erişim noktası açık mı?</string>
     <string name="home_wifi_hotspot_hint">Telefonun erişim noktası açık mı?</string>
     <string name="home_wifi_off_hint">Bağlanmak için açın</string>
+    <string name="hide_exit_button_label">Çıkış düğmesini gizle</string>
+    <string name="hide_exit_button_summary">Android Auto\'dan durum çubuğundaki araca dönüş okunu gizlemesini iste.</string>
+    <string name="hide_exit_button_help">Android Auto\'dan çubuğun üstündeki araca dönüş ok düğmesini göstermemesini ister (GAL 5.0+). Sonraki bağlantıda geçerli olur.</string>
 </resources>

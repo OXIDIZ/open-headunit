@@ -343,7 +343,7 @@
     <string name="auto_connect_help">Te metody uruchamiają się automatycznie przy otwieraniu aplikacji. Włącz te, które chcesz, i przeciągnij, aby ustawić kolejność. Zostanie użyta pierwsza włączona metoda, która się powiedzie.</string>
     <string name="auto_connect_screen_help">Określa, jak aplikacja łączy się sama po otwarciu. Włącz wybrane metody i przeciągnij je w kolejności prób. Użyta zostanie pierwsza, która się powiedzie. Opóźnienie daje Wi-Fi czas na wybudzenie na wolnej stacji. Nic tutaj nie zmienia połączenia, które uruchamiasz sam. Zapisz stosuje zmiany.</string>
     <string name="dpi_screen_help">Ustawia gęstość pikseli, z jaką rysuje Android Auto. Wyższe DPI powiększa ikony i tekst, więc na ekranie mieści się mniej. Niższe DPI je zmniejsza, więc mieści się więcej. Automatyczne używa gęstości tego urządzenia. Nowa wartość obowiązuje od następnego połączenia.</string>
-    <string name="keymap_screen_help">Przypisuje klawisze i przyciski tej stacji do działań: klawisza Android Auto, działania ekranu projekcji lub uruchomienia aplikacji. Dotknij Dodaj przypisanie klawisza, naciśnij klawisz i wybierz działanie. Dotknij przypisania, aby je zmienić lub usunąć. Resetuj usuwa wszystkie przypisania.</string>
+    <string name="keymap_screen_help">Przypisuje klawisze i przyciski tej stacji do działań: klawisza Android Auto, działania ekranu projekcji lub uruchomienia aplikacji. Dotknij Dodaj przypisanie klawisza, naciśnij klawisz i wybierz działanie. Dotknij przypisania, aby je zmienić lub usunąć. Brak działania ignoruje klawisz na każdej fizycznej ścieżce. Resetuj usuwa wszystkie przypisania.</string>
     <string name="customization_screen_help">Zmienia wygląd ekranu głównego tej aplikacji: obraz tła, kolory i rozmiar czterech przycisków oraz rozmiar tekstu. Ustawienie nocne steruje tłem w trybie ciemnym. Nic z tego nie zmienia tego, co Android Auto pokazuje w projekcji.</string>
     <string name="loading_screen_screen_help">Ustawia obraz lub krótki film pokazywany podczas uruchamiania Android Auto. Wybierz obraz lub film do 10 MB, dopasuj go do ekranu i zapętl krótkie animacje. Możesz też ukryć tekst startowy. Usuń przywraca ekran domyślny.</string>
     <string name="auto_connect_priority">Priorytet %d</string>
@@ -452,6 +452,7 @@
     <string name="key_assigned">\'%1$s\' przypisano do \'%2$s\'</string>
     <string name="action_picker_title">Wybierz działanie</string>
     <string name="action_remove_binding">Usuń przypisanie</string>
+    <string name="key_do_nothing">Brak działania</string>
     <string name="action_section_projection">Ekran projekcji</string>
     <string name="action_section_aa_keys">Klawisze Android Auto</string>
     <string name="action_section_apps">Aplikacje</string>
@@ -1269,6 +1270,10 @@
     <string name="connection_issue_banner_bt_silent">Telefon połączył się przez Bluetooth, ale Bluetooth tego urządzenia nie mógł nic wysłać. Dotknij, aby wybrać tryb, który tego nie wymaga, na przykład Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Telefon nie dowiedział się, z jaką siecią się połączyć, ponieważ to urządzenie nie udostępniło swojego adresu WiFi. Włącz lokalizację lub dotknij, aby wpisać adres ręcznie.</string>
     <string name="connection_issue_banner_hotspot_off">Hotspot tego urządzenia jest wyłączony, więc telefon nie miał sieci do połączenia. Włącz go lub dotknij, aby zrobiła to aplikacja.</string>
+    <string name="connection_issue_banner_local_hotspot">Ta stacja nie mogła uruchomić własnego hotspotu, więc telefon nie miał sieci do połączenia. Dotknij, aby włączyć opcję „Użyj hotspotu systemowego”.</string>
+    <string name="use_system_hotspot">Użyj hotspotu systemowego</string>
+    <string name="use_system_hotspot_summary">Wył.: aplikacja uruchamia własny hotspot i nie wymaga konfiguracji.</string>
+    <string name="use_system_hotspot_help">Wył.: w Androidzie 8 i nowszym aplikacja uruchamia własny lokalny hotspot i nie trzeba nic konfigurować. Wiersze nazwy, hasła, interfejsu, pasma i kanału nic wtedy nie robią, więc są ukryte. Twoje wartości pozostają zapisane. Wł.: aplikacja używa hotspotu tej stacji jak dawniej, a nazwę, hasło i interfejs możesz ustawić ręcznie.</string>
     <string name="connection_issue_banner_wifi_direct_refused">To urządzenie nie mogło utworzyć sieci WiFi Direct dla telefonu. Spróbuj odłączyć je od innej sieci WiFi lub dotknij, aby użyć jego hotspotu.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Inna aplikacja wciąż wyłącza WiFi Direct, zwykle jest to fabrycznie zainstalowana aplikacja do projekcji, taka jak ZLink lub CarLife. Wyłącz ją lub dotknij, aby użyć hotspotu.</string>
     <string name="connection_issue_banner_hotspot_config">To urządzenie nie udostępnia aplikacji nazwy i hasła hotspotu. Dotknij, aby wprowadzić je ręcznie.</string>
@@ -1389,11 +1394,9 @@
     <string name="native_driver_selection_mode_off">Wyłączone</string>
     <string name="native_driver_selection_mode_auto">Automatycznie</string>
     <string name="native_driver_selection_mode_always">Zawsze pytaj</string>
-    <string name="native_driver_selection_help">Wybiera, kiedy aplikacja pyta, którego telefonu użyć. Wyłączone: aplikacja nigdy nie pyta po otwarciu, a przycisk WiFi łączy z najbardziej prawdopodobnym telefonem. Automatycznie: pyta tylko wtedy, gdy nie wie, który telefon jest kierowcą. Jeśli przez Bluetooth jest połączony jeden telefon, używa go. Zawsze pytaj: pyta przy każdym otwarciu, gdy sparowano więcej telefonów. Najbardziej prawdopodobny jest połączony telefon, potem „Preferowany telefon”, potem ostatnio używany.</string>
+    <string name="native_driver_selection_help">Wybiera, kiedy aplikacja pyta, którego telefonu użyć. Wyłączone: nigdy nie pyta, a przycisk WiFi łączy z najbardziej prawdopodobnym telefonem. Automatycznie: pyta tylko wtedy, gdy sparowano więcej niż jeden telefon. Jeśli przez Bluetooth jest połączony jeden telefon albo znany jest tylko jeden, używa go. Zawsze pytaj: pyta przy każdym uruchomieniu, gdy sparowano więcej telefonów. Dopóki lista jest otwarta, żaden telefon się nie łączy, aż wybierzesz telefon lub skończy się odliczanie. Gdy połączone są dwa telefony, najbardziej prawdopodobny jest ten wyżej na liście telefonów.</string>
     <string name="native_driver_selection_timeout">Odliczanie do automatycznego połączenia</string>
     <string name="native_driver_selection_timeout_help">Gdy otwiera się lista kierowcy, odlicza czas, a potem łączy się z najbardziej prawdopodobnym telefonem. Tu ustawiasz odliczanie, od 3 do 30 sekund. Dotknij telefonu przed końcem, aby wybrać go samodzielnie.</string>
-    <string name="native_driver_preferred_device">Preferowany telefon</string>
-    <string name="native_driver_preferred_device_help">Telefon, który aplikacja wybiera jako pierwszy, gdy więcej niż jeden sparowany telefon może być kierowcą. Jeśli tylko jeden telefon jest połączony przez Bluetooth, aplikacja wybiera ten telefon. Przy Brak aplikacja wybiera ostatni telefon, który się połączył. Lista pokazuje tylko telefony.</string>
     <string name="switch_driver">Przełącz telefon</string>
     <string name="driver_device_connected">W pojeździe / Połączono</string>
     <string name="driver_device_paired">Sparowano</string>
@@ -1407,12 +1410,14 @@
     <string name="no_paired_bt_devices">Nie znaleziono sparowanych urządzeń Bluetooth</string>
     <string name="auto_disconnect_bt_label">Automatyczne rozłączanie po utracie Bluetooth</string>
     <string name="select_bt_disconnect_device">Wybierz urządzenie Bluetooth do monitorowania</string>
-    <string name="native_poke_bt_label">Urządzenie wybudzające bezprzewodowe Android Auto</string>
-    <string name="native_poke_bt_help">W trybie Native Android Auto ta stacja budzi Android Auto na telefonie. Łączy się na chwilę z profilem głośnomówiącym Bluetooth telefonu, a telefon zaczyna wtedy swoją konfigurację bezprzewodową. Wybierz tu swój telefon. Lista pokazuje tylko telefony. Jeśli nic nie wybierzesz, wiersz poniżej decyduje, czy budzić każde sparowane urządzenie.</string>
-    <string name="select_bt_poke_device">Wybierz urządzenie Bluetooth do wybudzenia</string>
-    <string name="native_poke_all_paired_label">Wybudź wszystkie sparowane urządzenia</string>
-    <string name="native_poke_all_paired_description">Gdy powyżej nie wybrano urządzenia, łączy się krótko z każdym sparowanym urządzeniem, aby uruchomić Android Auto. Wyłącz tę opcję, aby nic nie wybudzać, dopóki nie wybierzesz urządzenia.</string>
-    <string name="native_poke_all_paired_summary">Gdy nie wybrano urządzenia, wybudza wszystkie sparowane urządzenia.</string>
+    <string name="native_phones_label">Telefony do bezprzewodowego Android Auto</string>
+    <string name="native_phones_help">W trybie Native Android Auto ta stacja wybudza Android Auto na telefonie przez profil zestawu głośnomówiącego Bluetooth w telefonie. Ułóż telefony w kolejności, w jakiej mają być próbowane. Pierwszy telefon jest preferowany. Następnie próbowany jest telefon, który łączył się wcześniej, a potem każdy inny sparowany telefon. Lista decyduje też, który telefon połączy się pierwszy. Dopóki telefon wyżej na liście jest połączony przez Bluetooth, telefon niżej lub spoza listy czeka do 20 sekund.</string>
+    <string name="native_phones_all">Wybudzany jest każdy sparowany telefon, od ostatnio używanego</string>
+    <string name="native_phones_edit">Edytuj telefony</string>
+    <string name="native_phones_empty_message">Brak telefonów na liście. Wybudzany jest każdy sparowany telefon, od ostatnio używanego.</string>
+    <string name="native_phones_only_label">Tylko te telefony</string>
+    <string name="native_phones_only_summary">Wybudzaj i wybieraj tylko telefony z listy powyżej.</string>
+    <string name="native_phones_only_help">Po włączeniu stacja sama wybudza tylko telefony z listy powyżej. Telefon wybrany ręcznie jest nadal wybudzany. Przy pustej liście ten przełącznik nie działa.</string>
     <string name="auto_disconnect_bt_delay_label">Czas oczekiwania przed rozłączeniem</string>
     <string name="auto_disconnect_bt_delay_help">Ustawia, jak długo aplikacja czeka po zaniku Bluetooth obserwowanego urządzenia, zanim zakończy sesję. Jeśli urządzenie wróci w tym czasie, sesja trwa dalej. Ustaw kilka sekund, jeśli połączenie na chwilę zanika, gdy jego profile łączą się ponownie. Wartość 0 kończy sesję od razu. Limit to 3600 sekund.</string>
     <string name="auto_disconnect_bt_delay_value">%1$d s</string>
@@ -1907,4 +1912,7 @@
     <string name="home_hotspot_not_found">Brak połączenia z WiFi. Czy hotspot telefonu jest włączony?</string>
     <string name="home_wifi_hotspot_hint">Czy hotspot telefonu jest włączony?</string>
     <string name="home_wifi_off_hint">Włącz je, aby się połączyć</string>
+    <string name="hide_exit_button_label">Ukryj przycisk wyjścia</string>
+    <string name="hide_exit_button_summary">Poproś Android Auto o ukrycie strzałki powrotu do auta na pasku stanu.</string>
+    <string name="hide_exit_button_help">Prosi Android Auto o niepokazywanie przycisku strzałki powrotu do auta na górze paska (GAL 5.0+). Zacznie działać przy następnym połączeniu.</string>
 </resources>

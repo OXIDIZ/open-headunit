@@ -201,7 +201,7 @@ class AapTransport(
     // Capture the choice once: Save during a connection applies to the next one.
     private val galCompatibilityMode = settings.galCompatibilityMode
     private val displaySettings = GalDisplaySettings(
-        settings.hideClock, settings.hideBatteryLevel, settings.hidePhoneSignal)
+        settings.hideClock, settings.hideBatteryLevel, settings.hidePhoneSignal, settings.hideExitButton)
     @Volatile internal var galContract: GalConnectionContract? = null
         private set
     val negotiatedVersion: AapVersionNegotiation.Result?
@@ -1513,6 +1513,7 @@ class AapTransport(
 
         if (aapKeyCode == KeyEvent.KEYCODE_UNKNOWN) {
             AppLog.i("Unknown: $keyCode")
+            return
         }
 
         val ts = SystemClock.elapsedRealtime()

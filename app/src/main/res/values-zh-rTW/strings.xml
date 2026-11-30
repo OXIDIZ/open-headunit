@@ -342,7 +342,7 @@
     <string name="auto_connect_help">這些方式會在開啟應用程式時自動執行。啟用您想要的方式，然後拖曳以設定順序。系統會使用第一個成功的已啟用方式。</string>
     <string name="auto_connect_screen_help">設定應用程式開啟時如何自動連線。開啟需要的方式，並拖曳排列嘗試順序。系統會使用第一個成功的方式。延遲可讓速度較慢的車機有時間喚醒 Wi-Fi。這裡的設定不會影響你自行發起的連線。輕觸「儲存」即可套用變更。</string>
     <string name="dpi_screen_help">設定 Android Auto 繪製時使用的像素密度。DPI 越高，圖示和文字越大，螢幕容納的內容越少。DPI 越低，圖示和文字越小，容納的內容越多。「自動」會使用本裝置的密度。新數值會在下次連線時生效。</string>
-    <string name="keymap_screen_help">將本車機的按鍵綁定到動作：Android Auto 按鍵、投影畫面動作或啟動應用程式。輕觸「新增按鍵綁定」，按下按鍵，再選擇動作。輕觸綁定即可變更或移除。「重設」會移除所有綁定。</string>
+    <string name="keymap_screen_help">將本車機的按鍵綁定到動作：Android Auto 按鍵、投影畫面動作或啟動應用程式。輕觸「新增按鍵綁定」，按下按鍵，再選擇動作。輕觸綁定即可變更或移除。「不執行任何動作」會在所有實體途徑上忽略該按鍵。「重設」會移除所有綁定。</string>
     <string name="customization_screen_help">變更本應用程式主畫面的外觀：背景圖片、四個按鈕的顏色和大小，以及文字大小。夜間設定會控制深色模式下的背景。這些都不會改變 Android Auto 在投影中顯示的內容。</string>
     <string name="loading_screen_screen_help">設定 Android Auto 啟動時顯示的圖片或短片。可選擇不超過 10 MB 的圖片或影片，縮放以符合螢幕，並循環播放短動畫。也可以隱藏啟動文字。「移除」會還原預設畫面。</string>
     <string name="auto_connect_priority">優先順序 %d</string>
@@ -451,6 +451,7 @@
     <string name="key_assigned">「%1$s」已指派給「%2$s」</string>
     <string name="action_picker_title">選擇動作</string>
     <string name="action_remove_binding">移除綁定</string>
+    <string name="key_do_nothing">不執行任何動作</string>
     <string name="action_section_projection">投影畫面</string>
     <string name="action_section_aa_keys">Android Auto 按鍵</string>
     <string name="action_section_apps">應用程式</string>
@@ -1264,6 +1265,10 @@
     <string name="connection_issue_banner_bt_silent">手機已透過藍牙連線，但本機的藍牙無法傳送任何資料給它。輕觸以選擇不需要藍牙的模式，例如 Wireless Helper。</string>
     <string name="connection_issue_banner_bssid">手機不知道要加入哪個網路，因為本機不願分享其 Wi-Fi 位址。請開啟位置功能，或輕觸以手動輸入位址。</string>
     <string name="connection_issue_banner_hotspot_off">本機的無線基地台已關閉，手機沒有可加入的網路。請開啟無線基地台，或輕觸讓應用程式代為開啟。</string>
+    <string name="connection_issue_banner_local_hotspot">本機無法啟動自己的無線基地台，手機沒有可加入的網路。輕觸即可開啟「使用系統無線基地台」。</string>
+    <string name="use_system_hotspot">使用系統無線基地台</string>
+    <string name="use_system_hotspot_summary">已關閉：應用程式會啟動自己的無線基地台，不需要設定。</string>
+    <string name="use_system_hotspot_help">已關閉：在 Android 8 以上版本，應用程式會啟動自己的本機無線基地台，不需要任何設定。這時名稱、密碼、介面、頻段和頻道這幾列不會作用，因此已隱藏。您輸入的值仍會保留。已開啟：應用程式會像以前一樣使用本機的無線基地台，您可以手動設定名稱、密碼和介面。</string>
     <string name="connection_issue_banner_wifi_direct_refused">本機無法為手機建立 Wi-Fi Direct 網路。請嘗試讓本機中斷其他 Wi-Fi 連線，或輕觸改用無線基地台。</string>
     <string name="connection_issue_banner_wifi_direct_cycled">另一個應用程式一直關閉 Wi-Fi Direct，通常是預先安裝的投影應用程式，例如 ZLink 或 CarLife。請停用該應用程式，或輕觸改用無線基地台。</string>
     <string name="connection_issue_banner_hotspot_config">本機不願與應用程式分享無線基地台名稱和密碼。輕觸以手動輸入。</string>
@@ -1384,11 +1389,9 @@
     <string name="native_driver_selection_mode_off">已停用</string>
     <string name="native_driver_selection_mode_auto">自動</string>
     <string name="native_driver_selection_mode_always">每次詢問</string>
-    <string name="native_driver_selection_help">選擇應用程式何時詢問要使用哪支手機，適用於多支已配對手機都可能成為主控手機的情況。已停用：應用程式啟動時不會詢問，WiFi 按鈕會連線最可能的手機。自動：只有在應用程式無法判斷主控手機時才詢問。如果只有一支手機透過藍牙連線，應用程式會使用該手機。每次詢問：已配對多支手機時，應用程式每次啟動都會詢問。最可能的手機依序為：已連線的手機、「偏好手機」、上次使用的手機。</string>
+    <string name="native_driver_selection_help">選擇應用程式何時詢問要使用哪支手機。已停用：不會詢問，WiFi 按鈕會連線最可能的手機。自動：只有在已配對多支手機時才詢問。如果只有一支手機透過藍牙連線，或只知道一支手機，應用程式會使用該手機。每次詢問：已配對多支手機時，應用程式每次啟動都會詢問。清單開啟期間，在你選擇手機或倒數結束前，不會有手機連線。如果有兩支手機已連線，最可能的是手機清單中較上方的一支。</string>
     <string name="native_driver_selection_timeout">自動連線倒數</string>
     <string name="native_driver_selection_timeout_help">主控手機清單開啟後會倒數，然後連線到最可能的手機。此項設定倒數時間，範圍為 3 到 30 秒。在結束前輕觸某支手機即可自行選擇。</string>
-    <string name="native_driver_preferred_device">偏好手機</string>
-    <string name="native_driver_preferred_device_help">當有多支已配對手機都可能成為主控手機時，應用程式優先選擇的手機。如果只有一支手機透過藍牙連線，應用程式會選擇這支手機。選為「無」時，應用程式會選擇最近連線的手機。清單中只顯示手機。</string>
     <string name="switch_driver">切換手機</string>
     <string name="driver_device_connected">車內 / 已連線</string>
     <string name="driver_device_paired">已配對</string>
@@ -1402,12 +1405,14 @@
     <string name="no_paired_bt_devices">找不到已配對的藍牙裝置</string>
     <string name="auto_disconnect_bt_label">藍牙中斷連線時自動結束</string>
     <string name="select_bt_disconnect_device">選取要監控的藍牙裝置</string>
-    <string name="native_poke_bt_label">喚醒無線 Android Auto 的裝置</string>
-    <string name="native_poke_bt_help">在 Native Android Auto 模式下，本裝置會喚醒手機上的 Android Auto。它會短暫連線到手機的藍牙免持設定檔，隨後手機開始無線設定。請在此選擇您的手機。清單中只顯示手機。如果什麼都不選，由下方一列決定是否喚醒所有已配對裝置。</string>
-    <string name="select_bt_poke_device">選取要喚醒的藍牙裝置</string>
-    <string name="native_poke_all_paired_label">喚醒所有已配對的裝置</string>
-    <string name="native_poke_all_paired_description">未選擇特定裝置時，會短暫連線至每個已配對的裝置以啟動 Android Auto。關閉此選項後，在您選擇裝置前不會喚醒任何裝置。</string>
-    <string name="native_poke_all_paired_summary">未選取裝置時，喚醒所有已配對的裝置。</string>
+    <string name="native_phones_label">無線 Android Auto 手機</string>
+    <string name="native_phones_help">在 Native Android Auto 模式下，本裝置會透過手機的藍牙免持設定檔喚醒手機上的 Android Auto。請依希望嘗試的順序排列手機。第一支手機為偏好手機。接著嘗試先前連線過的手機，然後是其他所有已配對的手機。該清單也會決定哪支手機先連線。當清單中較上方的手機已透過藍牙連線時，較下方或不在清單中的手機最多等待 20 秒。</string>
+    <string name="native_phones_all">喚醒所有已配對的手機，最近使用的優先</string>
+    <string name="native_phones_edit">編輯手機</string>
+    <string name="native_phones_empty_message">清單中沒有手機。會喚醒所有已配對的手機，最近使用的優先。</string>
+    <string name="native_phones_only_label">僅限這些手機</string>
+    <string name="native_phones_only_summary">僅喚醒並選取上方清單中的手機。</string>
+    <string name="native_phones_only_help">開啟後，裝置只會自動喚醒上方清單中的手機。手動選擇的手機仍會被喚醒。清單為空時，此開關無效。</string>
     <string name="auto_disconnect_bt_delay_label">中斷前的等待時間</string>
     <string name="auto_disconnect_bt_delay_help">設定受監看裝置的藍牙消失後，應用程式要等多久才結束工作階段。裝置在這段時間內回來，工作階段就會繼續。如果裝置設定檔重新連線時連線會短暫中斷，可設為幾秒。0 表示立即結束工作階段。上限為 3600 秒。</string>
     <string name="auto_disconnect_bt_delay_value">%1$d 秒</string>
@@ -1904,4 +1909,7 @@
     <string name="home_hotspot_not_found">未連上 Wi-Fi。手機熱點已開啟嗎？</string>
     <string name="home_wifi_hotspot_hint">手機熱點已開啟嗎？</string>
     <string name="home_wifi_off_hint">開啟後即可連線</string>
+    <string name="hide_exit_button_label">隱藏退出按鈕</string>
+    <string name="hide_exit_button_summary">要求 Android Auto 隱藏狀態列中的返回車機箭頭。</string>
+    <string name="hide_exit_button_help">要求 Android Auto 不要在側邊欄頂部顯示返回車機箭頭按鈕（GAL 5.0+）。將於下次連線時套用。</string>
 </resources>
