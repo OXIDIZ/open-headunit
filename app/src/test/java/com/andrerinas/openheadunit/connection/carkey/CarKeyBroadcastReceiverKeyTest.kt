@@ -1,5 +1,8 @@
 package com.andrerinas.openheadunit.connection.carkey
 
+import android.app.Application
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.view.KeyEvent
 import androidx.core.content.IntentCompat
@@ -15,9 +18,11 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.util.ReflectionHelpers
+import org.robolectric.util.ReflectionHelpers.ClassParameter
 
 @RunWith(RobolectricTestRunner::class)
-@Config(application = App::class, sdk = [28])
+@Config(application = Application::class, sdk = [28])
 class CarKeyBroadcastReceiverKeyTest {
     private val media = "com.ecarx.intent.action.MEDIA_BUTTON"
     private val key = "com.ecarx.media.action.KEY_EVENT"
@@ -34,13 +39,19 @@ class CarKeyBroadcastReceiverKeyTest {
     @Test fun `both ECARX formats label each press and release for learning without a projection resend`() {
         val app = RuntimeEnvironment.getApplication()
         val receiver = CarKeyBroadcastReceiver()
+        // Attach the real dependency container without starting unrelated OEM services.
+        val headunit = App()
+        ReflectionHelpers.callInstanceMethod<Unit>(headunit, "attachBaseContext", ClassParameter.from(Context::class.java, app))
+        val context = object : ContextWrapper(app) {
+            override fun getApplicationContext(): Context = headunit
+        }
         val before = shadowOf(app).broadcastIntents.size
-        receiver.onReceive(app, Intent(media).putExtra("cmd", "next").putExtra("keycode", KeyEvent.KEYCODE_VOLUME_UP))
-        receiver.onReceive(app, Intent(key).putExtra("key_code", KeyEvent.KEYCODE_MEDIA_PREVIOUS))
+        receiver.onReceive(context, Intent(media).putExtra("cmd", "next").putExtra("keycode", KeyEvent.KEYCODE_VOLUME_UP))
+        receiver.onReceive(context, Intent(key).putExtra("key_code", KeyEvent.KEYCODE_MEDIA_PREVIOUS))
         val play = KeyEvent.KEYCODE_MEDIA_PLAY
-        receiver.onReceive(app, Intent(key).putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(1L, 1L, KeyEvent.ACTION_DOWN, play, 0)))
-        receiver.onReceive(app, Intent(key).putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(1L, 2L, KeyEvent.ACTION_DOWN, play, 1)))
-        receiver.onReceive(app, Intent(key).putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(1L, 3L, KeyEvent.ACTION_UP, play, 0)))
+        receiver.onReceive(context, Intent(key).putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(1L, 1L, KeyEvent.ACTION_DOWN, play, 0)))
+        receiver.onReceive(context, Intent(key).putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(1L, 2L, KeyEvent.ACTION_DOWN, play, 1)))
+        receiver.onReceive(context, Intent(key).putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(1L, 3L, KeyEvent.ACTION_UP, play, 0)))
 
         val edges = shadowOf(app).broadcastIntents.drop(before).filter { it.action == KeyIntent.action }.map {
             val route = it.getStringExtra(KeyLearnPolicy.EXTRA_ROUTE)
