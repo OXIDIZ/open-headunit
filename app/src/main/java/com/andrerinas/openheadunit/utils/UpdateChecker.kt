@@ -139,11 +139,15 @@ object UpdateChecker {
                     tag = rel.optString("tag_name", ""),
                     pageUrl = rel.optString("html_url", GITHUB_RELEASES_WEB),
                     assets = assetPairs(rel.optJSONArray("assets")),
-                    sourceCommit = rel.optString("target_commitish", "")
+                    sourceCommit = rel.optString("target_commitish", ""),
+                    publishedAt = rel.optString("published_at", "").takeIf { it.isNotBlank() }
                 ))
             }
-            if (releases.none { AppVersion.parse(it.tag) != null }) {
+            if (releases.none { UpdateLinkPolicy.versionOf(it) != null }) {
                 return@withContext Result.failure(Exception("Could not parse any release versions"))
+            }
+            releases.filter(UpdateLinkPolicy::tagDisagrees).forEach {
+                AppLog.w("$TAG: release tag ${it.tag} disagrees with its APK name; using the APK's version")
             }
 
             val newest = UpdateLinkPolicy.newestInstallable(releases)
@@ -156,7 +160,7 @@ object UpdateChecker {
             Result.success(
                 UpdateInfo(
                     isUpdateAvailable = isUpdateAvailable,
-                    latestVersionName = newest?.tag?.substringBefore("-geely.") ?: BuildConfig.VERSION_NAME,
+                    latestVersionName = newest?.versionName ?: BuildConfig.VERSION_NAME,
                     currentVersionName = BuildConfig.VERSION_NAME,
                     releaseUrl = newest?.pageUrl ?: GITHUB_RELEASES_WEB,
                     apkUrl = newest?.apkUrl,

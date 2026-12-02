@@ -1,9 +1,9 @@
 package com.andrerinas.openheadunit.utils
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class UpdateLinkPolicyTest {
@@ -52,9 +52,35 @@ class UpdateLinkPolicyTest {
             release("v.3.5.0", "com.andrerinas.headunitrevived_3.5.0.apk"),
             release("v.4.0.0-alpha", "com.andrerinas.headunitrevived_4.0.0-alpha.apk"),
         ))!!
-        assertEquals("4.0.0-alpha", got.tag)
+        assertEquals("4.0.0-alpha", got.versionName)
         assertEquals("$base/tag/v.4.0.0-alpha", got.pageUrl)
         assertEquals("$base/download/v.4.0.0-alpha/com.andrerinas.headunitrevived_4.0.0-alpha.apk", got.apkUrl)
+    }
+
+    @Test
+    fun mistypedTagDoesNotOutrankTheNewestRelease() {
+        // The live API listed beta2 under the tag v.4.10-beta2; its APK name says 4.1.0-beta2.
+        val got = UpdateLinkPolicy.newestInstallable(listOf(
+            release("v.4.1.0-beta3", "com.andrerinas.headunitrevived_4.1.0-beta3.apk"),
+            release("v.4.10-beta2", "com.andrerinas.headunitrevived_4.1.0-beta2.apk"),
+            release("v.4.1.0-beta1", "com.andrerinas.headunitrevived_4.1.0-beta1.apk"),
+        ))!!
+        assertEquals("4.1.0-beta3", got.versionName)
+    }
+
+    @Test
+    fun tagIsTheFallbackWhenTheApkNameHasNoVersion() {
+        val got = UpdateLinkPolicy.newestInstallable(listOf(release("v.4.2.0", "app-release.apk")))!!
+        assertEquals("4.2.0", got.versionName)
+    }
+
+    @Test
+    fun tagDisagreesOnlyWhenBothVersionsParseAndDiffer() {
+        assertTrue(UpdateLinkPolicy.tagDisagrees(release("v.4.10-beta2", "com.andrerinas.headunitrevived_4.1.0-beta2.apk")))
+        assertFalse(UpdateLinkPolicy.tagDisagrees(release("v.4.1.0-beta2", "com.andrerinas.headunitrevived_4.1.0-beta2.apk")))
+        assertFalse(UpdateLinkPolicy.tagDisagrees(release("v.4.2.0", "app-release.apk")))
+        assertFalse(UpdateLinkPolicy.tagDisagrees(release("nightly", "com.andrerinas.headunitrevived_4.2.0.apk")))
+        assertFalse(UpdateLinkPolicy.tagDisagrees(release("v.4.2.0")))
     }
 
     @Test
@@ -63,7 +89,7 @@ class UpdateLinkPolicyTest {
             release("v.4.0.1"),
             release("v.4.0.0", "com.andrerinas.headunitrevived_4.0.0.apk"),
         ))!!
-        assertEquals("4.0.0", got.tag)
+        assertEquals("4.0.0", got.versionName)
     }
 
     @Test
@@ -72,7 +98,7 @@ class UpdateLinkPolicyTest {
             release("v.4.0.1", "com.andrerinas.headunitrevived_4.0.1_debug.apk"),
             release("v.4.0.0", "com.andrerinas.headunitrevived_4.0.0.apk"),
         ))!!
-        assertEquals("4.0.0", got.tag)
+        assertEquals("4.0.0", got.versionName)
     }
 
     @Test
@@ -128,6 +154,19 @@ class UpdateLinkPolicyTest {
             "v.4.0.0.1", page, listOf("old.apk" to apk), "a".repeat(40)
         )
         assertNull(UpdateLinkPolicy.newestInstallable(listOf(old)))
+    }
+
+    @Test
+    fun newerPublicationWinsWhenTheApkVersionsMatch() {
+        val older = release("v.4.1.0-geely.older", "com.geely.headunitrevived_4.1.0.apk")
+            .copy(sourceCommit = "a".repeat(40), publishedAt = "2026-11-25T14:48:11Z")
+        val newer = release("v.4.1.0-geely.newer", "com.geely.headunitrevived_4.1.0.apk")
+            .copy(sourceCommit = "b".repeat(40), publishedAt = "2026-11-25T20:49:55Z")
+        for (releases in listOf(listOf(older, newer), listOf(newer, older))) {
+            val result = UpdateLinkPolicy.newestInstallable(releases)!!
+            assertEquals("4.1.0", result.versionName)
+            assertEquals(newer.sourceCommit, result.sourceCommit)
+        }
     }
 
 }
