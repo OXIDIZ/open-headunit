@@ -1,4 +1,15 @@
-> **OXIDIZ Geely fork:** launcher name **Android Auto**, OneOS climate-panel and ECARX adaptations and automatic stable OHU updates. [Настройка, APK и обновления](geely/README.ru.md).
+# Open Headunit для Geely OneOS
+
+Форк OXIDIZ выводит Android Auto с телефона на штатный экран Geely.
+
+- Климатическая панель остаётся доступной под окном Android Auto.
+- OHU принимает команды кнопок руля через ECARX и передаёт подсказки навигации виджетам на ГУ.
+- Ярлык называется **Android Auto**. При подключении появляется заставка **GEELY**, надпись о запуске по умолчанию скрыта.
+
+[Скачать APK форка](https://github.com/OXIDIZ/open-headunit/releases) · [Все отличия от оригинала](geely/RELEASE.ru.md) · [Настройка и обновления](geely/README.ru.md)
+
+<details>
+<summary>Оригинальный Open Headunit — описание, инструкции и история версий</summary>
 
 # Open Headunit
 
@@ -744,3 +755,5 @@ A new car or a $600+ headunit is NOT required to enjoy the integration and distr
 This headunit app can turn a Android 4.1+ tablet supporting USB Host mode into a basic Android Auto compatible headunit.
 
 Android, Google Play, Google Maps, Google Play Music and Android Auto are trademarks of Google Inc.
+
+</details>
