@@ -3,6 +3,7 @@ package com.andrerinas.openheadunit.location
 import android.location.Location
 import android.os.SystemClock
 import com.andrerinas.openheadunit.utils.AppLog
+import com.andrerinas.openheadunit.utils.useSocket
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.BufferedInputStream
@@ -43,7 +44,7 @@ internal class CarGnssBridgeClient(
         var retryReported = false
         while (worker === owner) {
             try {
-                Socket().use { link ->
+                Socket().useSocket { link ->
                     synchronized(this) {
                         if (worker !== owner) return
                         socket = link

@@ -2486,7 +2486,6 @@ class SettingsFragment : Fragment() {
                 stableId = "carGnssBridgeNavigation",
                 nameResId = R.string.car_gnss_bridge_navigation,
                 descriptionResId = R.string.car_gnss_bridge_navigation_description,
-                helpResId = R.string.car_gnss_bridge_navigation_help,
                 searchKeywords = "gps gnss location tcp 10111 навигация координаты мост",
                 isChecked = useCarGnssBridge,
                 useCheckBox = true,
