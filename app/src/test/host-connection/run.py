@@ -183,6 +183,12 @@ class AapTransport(
  private val keepaliveRunnable=Runnable{}
  private val mediaStatisticsTick=Runnable{}
  private val sensorSubscriptions=SensorSubscriptions()
+ private val carGnssBridge=object {
+  @Volatile var active=false
+  fun start(){active=true}
+  fun stop(){active=false}
+ }
+ fun bridgeIsActive()=carGnssBridge.active
  private val bluetoothControl=BluetoothControl()
  private val presentationController=PresentationController()
  private var lastMessageReceivedMs=0L
@@ -227,6 +233,7 @@ transport_head=transport_head.replace("// CALLBACK PUBLICATION",member(transport
 transport_fixture=transport_head+'\n'.join(extract(transport,n) for n in [
  'internal fun retirePresentation()', 'internal fun startHandshake(connection:', 'internal fun startReading()', 'internal fun stop(', 'internal fun quit(',
  'private fun resetSessionObservations()', 'internal fun awaitTermination()', 'private inline fun awaitUninterruptibly(', 'private inline fun cleanupStep(',
+ 'internal fun setCarGnssBridgeSubscribed(', 'internal fun stopSensors()',
  'internal fun setProjectionVideoFocusSuppressed('
 ])+'\n}\n'
 bulk=(base/'aap/AapReadMultipleMessages.kt').read_text()
@@ -506,9 +513,13 @@ fun workerQuitBulkTail()=runBlocking{
 
 fun workerQuitNoTailControl()=runBlocking{
  val c=CommManager();c.startHandshake();c.startReading();val old=c.owner();val worker=old.pollSnapshot()
+ old.setCarGnssBridgeSubscribed(true)
+ check(old.bridgeIsActive())
  val done=CountDownLatch(1)
  old.postPoll{old.quit();done.countDown()};await(done);worker.join(5000)
  c.cleanups();c.awaitCleanup();check(!worker.isAlive)
+ old.setCarGnssBridgeSubscribed(true)
+ check(!old.bridgeIsActive())
  c.connectNext();c.startHandshake();c.startReading();check(c.state is ConnectionState.TransportStarted)
  c.close();println("PASS ordinary worker-originated EOF shutdown without a buffered tail")
 }
