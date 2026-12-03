@@ -14,6 +14,7 @@ import android.view.KeyEvent
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.aap.protocol.Channel
 import com.andrerinas.openheadunit.aap.protocol.messages.KeyCodeEvent
+import com.andrerinas.openheadunit.aap.protocol.messages.LocationUpdateEvent
 import com.andrerinas.openheadunit.aap.protocol.messages.MediaAck
 import com.andrerinas.openheadunit.aap.protocol.messages.MicrophoneResponse
 import com.andrerinas.openheadunit.aap.protocol.proto.Common
@@ -43,6 +44,7 @@ import com.andrerinas.openheadunit.decoder.audio.MicRecorder
 import com.andrerinas.openheadunit.decoder.video.DecoderStopPolicy
 import com.andrerinas.openheadunit.decoder.video.VideoDecoder
 import com.andrerinas.openheadunit.main.BackgroundNotification
+import com.andrerinas.openheadunit.location.CarGnssBridgeClient
 import com.andrerinas.openheadunit.ssl.SingleKeyKeyManager
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.BluetoothLinkMonitor
@@ -144,6 +146,12 @@ class AapTransport(
         sendIfCurrent({ if (current()) reply else null })
     })
     internal val sensorSubscriptions = GalSensorSubscriptions<SensorEvent>()
+    internal val useCarGnssBridge = settings.useCarGnssBridge
+    internal val providesLocation: Boolean
+        get() = useCarGnssBridge || settings.useGpsForNavigation
+    private val carGnssBridge = if (useCarGnssBridge) {
+        CarGnssBridgeClient { location -> send(LocationUpdateEvent(location, fromCarGnssBridge = true)) }
+    } else null
     private val droppedSensorEvents = HashMap<Int, Int>(4)
     private var lastSensorDropLogMs = 0L
     private val keyCodes = mutableMapOf<Int, Int>()
@@ -966,7 +974,7 @@ class AapTransport(
             AppLog.i("AapTransport quitting (clean=$cleanEnd)")
             // Notify promptly; CommManager keeps this owner until awaitTermination completes.
             cleanupStep("notify") { cb?.invoke(cleanEnd) }
-            cleanupStep("sensors") { sensorSubscriptions.stopAll() }
+            cleanupStep("sensors") { stopSensors() }
             cleanupStep("Bluetooth") { bluetoothControl.shutdown() }
             sendHandler?.removeCallbacks(mediaStatisticsTick)
             cleanupStep("presentation timing") { presentationController.close() }
@@ -1605,7 +1613,19 @@ class AapTransport(
         send(KeyCodeEvent(ts, aapKeyCode, isPress))
     }
 
+    internal fun setCarGnssBridgeSubscribed(subscribed: Boolean) {
+        synchronized(lifecycleLock) {
+            if (subscribed && !closing) carGnssBridge?.start() else carGnssBridge?.stop()
+        }
+    }
+
+    internal fun stopSensors() {
+        sensorSubscriptions.stopAll()
+        setCarGnssBridgeSubscribed(false)
+    }
+
     fun send(sensor: SensorEvent): Boolean {
+        if (sensor is LocationUpdateEvent && sensor.fromCarGnssBridge != useCarGnssBridge) return false
         val handler = sendHandler
         if (isAlive && tlsWriter.isReady && handler != null) {
             val queued = sensorSubscriptions.enqueue(sensor.sensorType, sensor)

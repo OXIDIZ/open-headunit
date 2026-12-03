@@ -14,6 +14,7 @@ import android.widget.SeekBar
 import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.appcompat.widget.AppCompatCheckBox
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.DiffUtil
@@ -74,6 +75,7 @@ sealed class SettingItem {
         val searchKeywords: String? = null,
         /** The text the (?) opens. */
         @StringRes val helpResId: Int? = null,
+        val useCheckBox: Boolean = false,
         val onCheckedChanged: (Boolean) -> Unit
     ) : SettingItem()
 
@@ -349,6 +351,7 @@ class SettingsAdapter : ListAdapter<SettingItem, RecyclerView.ViewHolder>(Settin
         private val settingHelp: ImageButton = itemView.findViewById(R.id.settingHelp)
         private val settingDescription: TextView = itemView.findViewById(R.id.settingDescription)
         private val settingSwitch: SwitchCompat = itemView.findViewById(R.id.settingSwitch)
+        private val settingCheckBox: AppCompatCheckBox = itemView.findViewById(R.id.settingCheckBox)
 
         init {
             val context = itemView.context
@@ -376,15 +379,19 @@ class SettingsAdapter : ListAdapter<SettingItem, RecyclerView.ViewHolder>(Settin
                 settingDescription.visibility = View.GONE
             }
             settingSwitch.setOnCheckedChangeListener(null)
-            settingSwitch.isChecked = setting.isChecked
-            settingSwitch.isEnabled = setting.isEnabled
+            settingCheckBox.setOnCheckedChangeListener(null)
+            settingSwitch.visibility = if (setting.useCheckBox) View.GONE else View.VISIBLE
+            settingCheckBox.visibility = if (setting.useCheckBox) View.VISIBLE else View.GONE
+            val control = if (setting.useCheckBox) settingCheckBox else settingSwitch
+            control.isChecked = setting.isChecked
+            control.isEnabled = setting.isEnabled
             itemView.alpha = if (setting.isEnabled) 1.0f else 0.5f
             itemView.isClickable = setting.isEnabled
-            settingSwitch.setOnCheckedChangeListener { _, isChecked ->
+            control.setOnCheckedChangeListener { _, isChecked ->
                 setting.onCheckedChanged(isChecked)
             }
             itemView.setOnClickListener {
-                if (setting.isEnabled) settingSwitch.toggle()
+                if (setting.isEnabled) control.toggle()
             }
         }
     }
@@ -550,7 +557,7 @@ class SettingsAdapter : ListAdapter<SettingItem, RecyclerView.ViewHolder>(Settin
                     oldItem.nameResId == newItem.nameResId && oldItem.value == newItem.value && oldItem.isEnabled == newItem.isEnabled &&
                         oldItem.descriptionResId == newItem.descriptionResId && oldItem.helpResId == newItem.helpResId
                 oldItem is SettingItem.ToggleSettingEntry && newItem is SettingItem.ToggleSettingEntry ->
-                    oldItem.nameResId == newItem.nameResId && oldItem.descriptionResId == newItem.descriptionResId && oldItem.isChecked == newItem.isChecked && oldItem.isEnabled == newItem.isEnabled && oldItem.nameOverride == newItem.nameOverride && oldItem.descriptionOverride == newItem.descriptionOverride && oldItem.helpResId == newItem.helpResId
+                    oldItem.nameResId == newItem.nameResId && oldItem.descriptionResId == newItem.descriptionResId && oldItem.isChecked == newItem.isChecked && oldItem.isEnabled == newItem.isEnabled && oldItem.nameOverride == newItem.nameOverride && oldItem.descriptionOverride == newItem.descriptionOverride && oldItem.helpResId == newItem.helpResId && oldItem.useCheckBox == newItem.useCheckBox
                 oldItem is SettingItem.SliderSettingEntry && newItem is SettingItem.SliderSettingEntry ->
                     oldItem.nameResId == newItem.nameResId && oldItem.value == newItem.value && oldItem.sliderValue == newItem.sliderValue &&
                         oldItem.helpResId == newItem.helpResId

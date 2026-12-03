@@ -18,6 +18,7 @@ import com.andrerinas.openheadunit.utils.Settings
  */
 class SettingsPendingCopy {
     var useGps: Boolean? = null
+    var useCarGnssBridge: Boolean? = null
     var showNavigationNotifications: Boolean? = null
     var syncMediaSessionAaMetadata: Boolean? = null
     var autoResumePlaybackOnReconnect: Boolean? = null
@@ -121,6 +122,7 @@ class SettingsPendingCopy {
 
     fun loadFrom(settings: Settings) {
         useGps = settings.useGpsForNavigation
+        useCarGnssBridge = settings.useCarGnssBridge
         showNavigationNotifications = settings.showNavigationNotifications
         syncMediaSessionAaMetadata = settings.syncMediaSessionWithAaMetadata
         autoResumePlaybackOnReconnect = settings.autoResumePlaybackOnReconnect
@@ -225,6 +227,7 @@ class SettingsPendingCopy {
 
     fun differsFrom(settings: Settings): Boolean =
         useGps != settings.useGpsForNavigation ||
+        useCarGnssBridge != settings.useCarGnssBridge ||
         showNavigationNotifications != settings.showNavigationNotifications ||
         syncMediaSessionAaMetadata != settings.syncMediaSessionWithAaMetadata ||
         autoResumePlaybackOnReconnect != settings.autoResumePlaybackOnReconnect ||

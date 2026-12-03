@@ -268,6 +268,12 @@ class Settings(private val context: Context) {
             prefs.edit().putBoolean("gps-navigation", value).apply()
         }
 
+    var useCarGnssBridge: Boolean
+        get() = prefs.getBoolean("car-gnss-bridge-navigation", false)
+        set(value) {
+            prefs.edit().putBoolean("car-gnss-bridge-navigation", value).apply()
+        }
+
     var showNavigationNotifications: Boolean
         get() = prefs.getBoolean("show-navigation-notifications", false)
         set(value) {

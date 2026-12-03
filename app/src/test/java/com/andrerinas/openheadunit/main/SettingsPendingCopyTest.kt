@@ -76,6 +76,21 @@ class SettingsPendingCopyTest {
         assertFalse(copy.differsFrom(settings))
     }
 
+    @Test fun `bridge selection defaults off and preserves the previous GPS setting`() {
+        val settings = newSettings()
+        val copy = SettingsPendingCopy()
+        copy.loadFrom(settings)
+        assertEquals(false, copy.useCarGnssBridge)
+        assertEquals(true, copy.useGps)
+
+        copy.useCarGnssBridge = true
+        assertTrue(copy.differsFrom(settings))
+        settings.useCarGnssBridge = true
+        copy.loadFrom(settings)
+        assertTrue(settings.useGpsForNavigation)
+        assertFalse(copy.differsFrom(settings))
+    }
+
     @Test fun `flipping only the system hotspot setting changes only that field`() {
         val settings = newSettings()
         settings.hotspotSsid = "MyHotspot"

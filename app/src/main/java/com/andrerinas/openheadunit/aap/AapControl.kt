@@ -374,7 +374,12 @@ internal class AapControlSensor(
             AppLog.i(msg.toString())
             aapTransport.sendSensorResponse(msg)
         }
-        if (!accepted || request.minUpdatePeriod == -1L) return 0
+        if (!accepted) return 0
+        if (request.type == Sensors.SensorType.LOCATION && aapTransport.useCarGnssBridge) {
+            aapTransport.setCarGnssBridgeSubscribed(request.minUpdatePeriod != -1L)
+            return 0
+        }
+        if (request.minUpdatePeriod == -1L) return 0
         if (request.type == Sensors.SensorType.DRIVING_STATUS) {
             aapTransport.send(DrivingStatusEvent(Sensors.SensorBatch.DrivingStatusData.Status.UNRESTRICTED))
         }
@@ -457,7 +462,7 @@ internal class AapControlService(
             }
             Control.ControlMsgType.MESSAGE_CHANNEL_CLOSE_NOTIFICATION_VALUE -> {
                 AppLog.i("RX: Channel Close Notification on chan ${message.channel}")
-                if (message.channel == Channel.ID_SEN) aapTransport.sensorSubscriptions.stopAll()
+                if (message.channel == Channel.ID_SEN) aapTransport.stopSensors()
                 if (message.channel == Channel.ID_BTH) aapTransport.bluetoothControl.closeChannel()
                 if (message.channel == Channel.ID_MIC) aapTransport.closeMicSession()
                 if (Channel.isAudio(message.channel) && aapTransport.isAudioSinkStarted(message.channel)) {

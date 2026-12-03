@@ -169,7 +169,7 @@ class SettingsFragment : Fragment() {
         // Automation
         "autoStartSettings", "autoConnectSettings", "enableCarLauncher",
         // Navigation
-        "gpsNavigation",
+        "gpsNavigation", "carGnssBridgeNavigation",
         // Graphic
         "resolution", "dpiPixelDensity", "viewMode", "screenOrientation", "displays",
         "startInFullscreenMode",
@@ -190,6 +190,7 @@ class SettingsFragment : Fragment() {
     /** The ESP32 relay keeps its own store, so its master switch is held here until Save. */
     private var pendingEsp32RelayEnabled: Boolean? = null
     private var pendingUseGps by pending::useGps
+    private var pendingUseCarGnssBridge by pending::useCarGnssBridge
     private var pendingShowNavigationNotifications by pending::showNavigationNotifications
     private var pendingSyncMediaSessionAaMetadata by pending::syncMediaSessionAaMetadata
     private var pendingAutoResumePlaybackOnReconnect by pending::autoResumePlaybackOnReconnect
@@ -642,6 +643,7 @@ class SettingsFragment : Fragment() {
         val languageChanged = pendingAppLanguage != settings.appLanguage
 
         pendingUseGps?.let { if (it != settings.useGpsForNavigation) settings.useGpsForNavigation = it }
+        pendingUseCarGnssBridge?.let { if (it != settings.useCarGnssBridge) settings.useCarGnssBridge = it }
         pendingShowNavigationNotifications?.let { if (it != settings.showNavigationNotifications) settings.showNavigationNotifications = it }
         pendingSyncMediaSessionAaMetadata?.let { if (it != settings.syncMediaSessionWithAaMetadata) settings.syncMediaSessionWithAaMetadata = it }
         pendingAutoResumePlaybackOnReconnect?.let { if (it != settings.autoResumePlaybackOnReconnect) settings.autoResumePlaybackOnReconnect = it }
@@ -2465,15 +2467,31 @@ class SettingsFragment : Fragment() {
         // The GPS source choice (this device vs the connected phone) only applies when a phone is
         // connected. With Self Mode as the only connection there is no phone, so hide it.
         if (settings.showsExternalGps()) {
+            val useCarGnssBridge = pendingUseCarGnssBridge ?: settings.useCarGnssBridge
             items.add(SettingItem.ToggleSettingEntry(
                 stableId = "gpsNavigation",
                 nameResId = R.string.gps_for_navigation,
                 descriptionResId = R.string.gps_for_navigation_description,
                 helpResId = R.string.gps_for_navigation_help,
                 searchKeywords = "gps location position maps navigation phone",
-                isChecked = pendingUseGps ?: settings.useGpsForNavigation,
+                isChecked = !useCarGnssBridge && (pendingUseGps ?: settings.useGpsForNavigation),
+                isEnabled = !useCarGnssBridge,
                 onCheckedChanged = { isChecked ->
                     pendingUseGps = isChecked
+                    checkChanges()
+                    updateSettingsList()
+                }
+            ))
+            items.add(SettingItem.ToggleSettingEntry(
+                stableId = "carGnssBridgeNavigation",
+                nameResId = R.string.car_gnss_bridge_navigation,
+                descriptionResId = R.string.car_gnss_bridge_navigation_description,
+                helpResId = R.string.car_gnss_bridge_navigation_help,
+                searchKeywords = "gps gnss location tcp 10111 навигация координаты мост",
+                isChecked = useCarGnssBridge,
+                useCheckBox = true,
+                onCheckedChanged = { isChecked ->
+                    pendingUseCarGnssBridge = isChecked
                     checkChanges()
                     updateSettingsList()
                 }

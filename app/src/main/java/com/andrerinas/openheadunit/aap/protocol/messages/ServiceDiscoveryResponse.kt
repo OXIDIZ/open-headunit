@@ -73,7 +73,7 @@ internal class ServiceDiscoveryResponse private constructor(proto: Control.Servi
                 service.id = Channel.ID_SEN
                 service.sensorSourceService = Control.Service.SensorSourceService.newBuilder().also { sources ->
                     sources.addSensors(makeSensorType(Sensors.SensorType.DRIVING_STATUS))
-                    if (settings.useGpsForNavigation) {
+                    if (transport.providesLocation) {
                         sources.addSensors(makeSensorType(Sensors.SensorType.LOCATION))
                     }
 

@@ -1,0 +1,65 @@
+name: Car GNSS Bridge test APK
+
+on:
+  push:
+    branches: [test/car-gnss-bridge]
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    if: github.repository == 'OXIDIZ/open-headunit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: ''
+      - name: Install Android tools
+        run: |
+          packages="$(python3 tools/geely/android_packages.py)"
+          mapfile -t android_packages <<< "$packages"
+          for attempt in 1 2 3; do
+            sdkmanager "${android_packages[@]}" && exit 0
+            if [ "$attempt" -lt 3 ]; then sleep 15; fi
+          done
+          exit 1
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Configure fork signing
+        id: signing
+        env:
+          GEELY_SIGNING: ${{ secrets.GEELY_SIGNING }}
+        run: python3 tools/geely/configure_signing.py
+      - name: Test and assemble
+        run: |
+          test "${{ steps.signing.outputs.configured }}" = true
+          ./gradlew :app:testGithubDebugUnitTest :app:assembleGithubRelease --stacktrace
+      - name: Verify and name test APK
+        run: |
+          mapfile -t apks < <(find app/build/outputs/apk/github/release -maxdepth 1 -name '*.apk' -type f)
+          test "${#apks[@]}" -eq 1
+          python3 tools/geely/verify_apk.py "${apks[0]}" --require-signature
+          mkdir test-apk
+          cp "${apks[0]}" "test-apk/OHU-CarGNSS-test-$(git rev-parse --short=12 HEAD).apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OHU-CarGNSS-test
+          path: test-apk/*.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CarGNSS-test-reports
+          path: app/build/test-results/testGithubDebugUnitTest
+          if-no-files-found: ignore
+      - name: Remove runner signing files
+        if: always()
+        run: rm -f key.properties .geely-release.jks

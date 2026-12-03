@@ -162,6 +162,9 @@
     <string name="bluetooth_address_message">Собственный адрес этого устройства, по которому телефон его узнаёт. Найдите его в разделе «Настройки» &gt; «О телефоне» &gt; «Состояние» или на сопряжённом телефоне под значком шестерёнки рядом с этим устройством. Оставьте поле пустым для автоматического определения.</string>
     <string name="invalid_bluetooth_address">Это не адрес Bluetooth. Введите шесть пар шестнадцатеричных цифр, например 0C:32:3A:2D:5D:4A.</string>
     <string name="reset">Сброс</string>
+    <string name="car_gnss_bridge_navigation">Координаты из Car GNSS Bridge</string>
+    <string name="car_gnss_bridge_navigation_description">Передаёт рассчитанную мостом позицию в Android Auto.</string>
+    <string name="car_gnss_bridge_navigation_help">Включите «TCP-сервер для навигаторов» в Car GNSS Bridge на ГУ. OHU прочитает координаты на 127.0.0.1:10111 и отправит их в Android Auto. Этот источник имеет приоритет над GPS ГУ и применяется при следующем подключении.</string>
     <string name="gps_for_navigation">Использовать GPS устройства в Android Auto</string>
     <string name="gps_for_navigation_description">Android Auto берёт положение авто с этого устройства, а не с телефона.</string>
     <string name="gps_for_navigation_help">Выбирает, откуда Android Auto берёт положение авто для карт и навигации. Вкл.: приложение отправляет на телефон GPS-позицию этого устройства. Выкл.: телефон использует собственное местоположение. Включите, если GPS-антенна устройства лучше, чем в телефоне. Приложение отправляет только реальные GPS-данные. Если устройство на время теряет GPS, телефон использует собственное местоположение. Выключение не отключает GPS устройства. Применяется при следующем подключении.</string>

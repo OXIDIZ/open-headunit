@@ -437,6 +437,9 @@
     <string name="reset_settings">Reset to Defaults</string>
     <string name="reset_settings_confirm">Are you sure you want to reset all settings to their default values? This will restart the app.</string>
     <string name="reset_settings_description">Clears all configuration, cached data and auto-connect preferences. The app will restart to apply the factory defaults.</string>
+    <string name="car_gnss_bridge_navigation">Car GNSS Bridge coordinates</string>
+    <string name="car_gnss_bridge_navigation_description">Use the position calculated by Bridge in Android Auto.</string>
+    <string name="car_gnss_bridge_navigation_help">Enable the TCP server for navigators in Car GNSS Bridge on this head unit. OHU reads fixes from 127.0.0.1:10111 and sends them to Android Auto. This takes priority over the head unit GPS option and applies at the next connection.</string>
     <string name="gps_for_navigation">Use this unit\'s GPS in Android Auto</string>
     <string name="gps_for_navigation_description">Android Auto takes the car\'s position from this unit, not from the phone.</string>
     <string name="gps_for_navigation_help">Chooses where Android Auto gets the car\'s position for maps and navigation. On: this app sends this unit\'s own GPS position to the phone. Off: the phone uses its own location. Turn it on when this unit has a GPS antenna with a better view of the sky than the phone. The app sends only a real GPS fix, never a network position. If this unit loses its GPS fix for a while, the phone uses its own location again. Turning this off does not turn off this unit\'s GPS. Applies at the next connection.</string>

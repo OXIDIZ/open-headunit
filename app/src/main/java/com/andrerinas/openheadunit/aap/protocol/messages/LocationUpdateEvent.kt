@@ -4,7 +4,7 @@ import android.location.Location
 import com.andrerinas.openheadunit.aap.protocol.proto.Sensors
 import com.google.protobuf.Message
 
-class LocationUpdateEvent(location: Location)
+class LocationUpdateEvent(location: Location, internal val fromCarGnssBridge: Boolean = false)
     : SensorEvent(Sensors.SensorType.LOCATION_VALUE, makeProto(location)) {
 
     companion object {
