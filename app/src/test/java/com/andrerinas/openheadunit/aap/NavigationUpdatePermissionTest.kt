@@ -1,14 +1,13 @@
 package com.andrerinas.openheadunit.aap
 
-import com.andrerinas.openheadunit.contract.NavigationUpdateIntent
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import java.io.File
 
 class NavigationUpdatePermissionTest {
 
     @Test
-    fun manifestDeclaresExactBroadcastPermissionString() {
+    fun manifestLeavesNavigationBroadcastAccessibleToLocalWidgets() {
         val candidates = listOf(
             File("src/main/AndroidManifest.xml"),
             File("app/src/main/AndroidManifest.xml"),
@@ -16,9 +15,9 @@ class NavigationUpdatePermissionTest {
         val manifest = candidates.firstOrNull { it.isFile }
             ?: error("Could not locate AndroidManifest.xml from ${File(".").absolutePath}")
         val xml = manifest.readText()
-        assertTrue(
-            "AndroidManifest.xml must declare ${NavigationUpdateIntent.BROADCAST_PERMISSION}",
-            xml.contains("""android:name="${NavigationUpdateIntent.BROADCAST_PERMISSION}""""),
+        assertFalse(
+            "The Geely manifest must leave navigation updates available to separately signed widgets",
+            Regex("""android:name="[^"]+\.permission\.NAVIGATION_UPDATE"""").containsMatchIn(xml),
         )
     }
 }
