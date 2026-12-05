@@ -37,7 +37,7 @@ https://github.com/mikereidis/headunit
 
 It runs on Android 4.1 and newer (Android 5.0 and newer for the Play Store build). Besides the stores above, you can download APKs from the [Releases page](https://github.com/andreknieriem/open-headunit/releases).
 
-**Contents:** [How to use](#how-to-use) · [Known Issues](#known-issues) · [Planned](#planned) · [Changelog](#changelog) · [Contributing](#contributing)
+**Contents:** [How to use](#how-to-use) · [Apple CarPlay (Experimental)](#apple-carplay-experimental) · [Known Issues](#known-issues) · [Planned](#planned) · [Changelog](#changelog) · [Contributing](#contributing)
 
 ## NOTE!
 **Android Auto 17.4 and newer can prevent legacy wireless triggers from launching projection, including Self-Mode and automated startup via Wireless Helper. Rooted devices have a workaround: re-enable Android Auto's wireless startup receiver.**
@@ -111,6 +111,32 @@ adb shell am start -a android.intent.action.VIEW -d "headunit://connect?ip=192.1
 
 The [Automation guide](https://github.com/andreknieriem/open-headunit/wiki/Automation) lists every command.
 
+### Apple CarPlay (Experimental)
+
+> **Status: Experimental — Verified on Real Hardware (Wired USB & Wireless)**
+>
+> Native Wired USB CarPlay and Native Wireless CarPlay (Bluetooth + 5 GHz Wi-Fi Direct) are working on real hardware. See the **[Apple CarPlay Wiki Guide](https://github.com/andreknieriem/open-headunit/wiki/CarPlay)** or **[Website Docs](https://headunit.andrerinas.com/guides/carplay/)** for full setup instructions and troubleshooting.
+
+Open Headunit supports three ways to run CarPlay:
+
+#### 1. USB CarPlay Dongle (No Certificate Required)
+- Supports standard USB CarPlay boxes (such as Carlinkit CPC200-CCPA / AutoKit-compatible dongles).
+- **No MFi certificate is needed**, because the dongle itself contains the Apple MFi authentication chip in hardware.
+- Enable under **Settings → CarPlay → USB CarPlay Box**.
+
+#### 2. Native Wired USB CarPlay (Android 5.0+, No VPN Required)
+- Connects directly to an iPhone over USB (usbmux + iAP2 + AirPlay) using a built-in userspace IPv6/TCP/UDP stack over USB CDC-NCM — **no Android VPN service or VPN consent dialog is required**, and it is available in both the GitHub and Play Store builds.
+
+#### 3. Native Wireless CarPlay (Bluetooth + 5 GHz Wi-Fi Direct)
+- Connects over Bluetooth RFCOMM (iAP2), creates a 5 GHz Wi-Fi Direct AP automatically, exchanges Wi-Fi credentials, and streams AirPlay video/audio/touch over Wi-Fi.
+
+#### Requirements & Common Pitfalls (Native CarPlay)
+- **MFi Identity (PEM/DER):** Apple requires MFi authentication for native CarPlay. **Open Headunit does NOT bundle or distribute any Apple MFi certificates or private keys.** Import your own PKCS#7 certificate and matching PKCS#8 private key under **Settings → CarPlay → Import MFi Identity**, then enable **Native CarPlay**.
+- **Siri must be enabled on the iPhone:** Without Siri enabled (**iPhone Settings → Siri & Search**), CarPlay pairs but stays on a black screen.
+- **Bluetooth MAC on Android 9+ / Fire OS (Wireless):** If Android hides the hardware Bluetooth MAC from apps, enter your headunit's real Bluetooth MAC under **Settings → Wireless Connection → Bluetooth Address** and restart Open Headunit.
+- **Switching from Wired USB to Wireless:** If "Open Headunit" was previously paired over USB, forget it under **iPhone Settings → General → CarPlay**, remove the old Bluetooth bond on both devices, and pair Bluetooth fresh.
+- **5 GHz Wi-Fi & Quality OTG Cable:** Wireless CarPlay requires 5 GHz Wi-Fi; Wired USB on passive tablet OTG ports works best with a short data cable or powered hub and an unlocked iPhone on first connect.
+
 ## Known Issues
 - **Google Maps in Portrait Mode:** Touch interactions (searching, scrolling) within Google Maps may not work as expected when using Portrait Mode on some devices. **Fix:** Try reducing the **Pixel density (DPI)** setting to **below 200** (e.g., 190) in the app settings. This often restores full functionality.
 - **Wireless Connection Drops:** If the connection drops frequently, disable **"WiFi Assistant"** or **"Switch between networks"** in your phone's WiFi settings to prevent it from killing the connection due to "no internet." Check battery saving options.
@@ -121,9 +147,31 @@ The [Automation guide](https://github.com/andreknieriem/open-headunit/wiki/Autom
 
 ## Planned
 - more customization options for the UI and the app itself
-- Carplay Integration
+- CarPlay testing, stabilization & Wireless CarPlay UI integration
 
 ## Changelog
+### 4.2.0-beta2
+- Navigation: declare `com.andrerinas.headunitrevived.permission.NAVIGATION_UPDATE` in the manifest to match `NavigationUpdateIntent.BROADCAST_PERMISSION` so signature-guarded navigation broadcasts are delivered (#1398, fixes #1397), thanks to @BoroBro
+- Vehicle type: allow selecting the car's own Bluetooth link under Vehicle Info so a session reports as a car while connected to it (#1387), thanks to @mark-alexander-hub
+- Apple CarPlay: request Android Audio Focus (API 16–35) and apply per-channel volume offsets in `AudioDecoderBoxSink` so OEM head units (e.g. Geely/Neusoft, Topway, FYT) route CarPlay audio to the speakers (#1396)
+- Car Mode & Exit: hold Android Car Mode only while a projection session is live (instead of the whole service lifetime), and add an "Exit stops everything" setting under Automation across all 26 locales (#1394), thanks to @o-jcardenass
+- Self Mode: leave the local media player, audio focus, and device GPS untouched in loopback sessions, and report clearly when Android Auto is not installed (#1336), thanks to @o-jcardenass
+- Apple CarPlay Box: prevent a retiring reader thread from ending a newly started session
+
+### 4.2.0-beta1
+- Apple CarPlay: enable Wireless CarPlay media audio via stream type 102 (AAC-LC 44.1/48 kHz) with wireless `/info` capabilities, RTSP `RECORD`/`/feedback` responses, and `AudioDecoder` AAC passthrough so audio routes to the head unit instead of the iPhone speaker (#1391)
+- Video: remove the legacy Forced Scale toggle and SurfaceView bypass path (superseded by Video Fit Mode), while keeping one-time migration of existing `forced_scale` preferences (#1390)
+- Locked unit: add "Lock again when idle" timeout (15 s to 5 min) under Settings → Automation when "Show over lock screen" is enabled, and fix the device-admin grant row so a single Remove updates it immediately (#1375), thanks to @DukeShank
+- Apple CarPlay: extend wireless driver selection to iPhones with Android Auto / CarPlay labels, add "Switch driver" to the CarPlay exit dialog, prevent the Wi-Fi Direct stand-down loop when Wireless CarPlay connects alongside Native AA, and polish CarPlay-specific UI labels across all 26 locales (#1389)
+- Video: use cover scale for COVER margins and ignore scaled SurfaceView dimensions so 720p on ultrawide displays (e.g. 1920x720) maps touches and margins accurately (#1382, fixes #1378)
+- Apple CarPlay: add platform selector (Android Auto / Apple CarPlay / Both) with strict settings filtering, CarPlay setup wizard step, fullscreen & right-hand drive / night mode / FPS / DPI options, steering-wheel & hardware key support via HID, Home screen CarPlay card, loading overlay with Cancel, styled exit dialog, clean wireless disconnect/reconnect, and AA/CarPlay mutual exclusion (#1386)
+- Video: use the TI Ducati hardware decoder's visible crop rectangle for projection aspect ratio sizing on OMAP/CQ1301 units (#1384), thanks to @Liandr
+- Apple CarPlay (experimental, verified on real hardware): supports USB CarPlay dongles, Native Wired USB CarPlay (userspace IPv6/TCP/UDP over USB CDC-NCM, no VPN required), and Native Wireless CarPlay (Bluetooth iAP2 + 5 GHz Wi-Fi Direct + mDNS + AirPlay; native modes require a user-supplied MFi identity) (#1374), thanks to @o-jcardenass for the initial implementation and TCP/unplug hardening
+- Performance & Video: cut CPU work during projection sessions and at start-up on slow head units, and narrow the 2.4 GHz video cap to the wireless links that need it (#1332), thanks to @o-jcardenass
+- Topway / Audio & Media Keys: only ask `com.ts.MainUI` to switch audio to Android when Audio Sink is enabled (preventing unwanted AUX/radio switching on OEM Bluetooth setups like BMW iDrive and Mercedes NTG5.2), and preserve media key passthrough when Media Key Routing is set to Never or Auto with an active Bluetooth link (#1381, fixes #1379, #1380)
+- Home: simplify USB wireless dongle wording on the primary card so "Connect wirelessly" is shown once instead of repeating wireless labels (#1383)
+- Build: enable R8 optimization (`proguard-android-optimize.txt`) for release builds
+
 ### 4.1.0
 - USB: probe an idle USB link with a GAL control ping before showing "Connection lost" during paused full-screen media (#1372), thanks to @emotionbug
 - Device-specific: add Lynk & Co (09) Wi-Fi fix to bypass TBOX IPCP routing and enable internal Wi-Fi, thanks to @evgley
@@ -764,6 +812,10 @@ export HEADUNIT_KEYSTORE_PASSWORD="YOUR_KEYSTORE_PASSWORD"
 export HEADUNIT_KEY_PASSWORD="YOUR_KEY_PASSWORD"
 ```
 
+## Credits
+
+CarPlay support is based on LIVI by Lasse Heitgres (https://github.com/f-io/LIVI).
+
 ## Original Headunit
 Headunit for Android Auto (tm)
 
@@ -771,7 +823,9 @@ A new car or a $600+ headunit is NOT required to enjoy the integration and distr
 
 This headunit app can turn a Android 4.1+ tablet supporting USB Host mode into a basic Android Auto compatible headunit.
 
-Android, Google Play, Google Maps, Google Play Music and Android Auto are trademarks of Google Inc.
+Android, Google Play, Google Maps, Google Play Music and Android Auto are trademarks of Google LLC.
+
+Apple, iPhone, Siri, AirPlay and CarPlay are trademarks of Apple Inc., registered in the U.S. and other countries. Open Headunit is an independent project and is not affiliated with or endorsed by Google LLC or Apple Inc.
 
 </details>
 

@@ -61,6 +61,7 @@ import com.andrerinas.openheadunit.input.LockedViewPolicy
 import com.andrerinas.openheadunit.input.LockedGestureTracker
 import com.andrerinas.openheadunit.input.LockedGestureFeed
 import com.andrerinas.openheadunit.input.LockedTouchPolicy
+import com.andrerinas.openheadunit.input.IdleRelockPolicy
 import com.andrerinas.openheadunit.utils.BluetoothHelper
 import com.andrerinas.openheadunit.utils.CarLauncherManager
 import com.andrerinas.openheadunit.utils.DisplayTargets
@@ -107,6 +108,7 @@ import com.andrerinas.openheadunit.main.RenameNotice
 import com.andrerinas.openheadunit.main.Aa174Notice
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.andrerinas.openheadunit.main.AutoStartOfferPolicy
+import com.andrerinas.openheadunit.main.ExitActionPolicy
 import com.andrerinas.openheadunit.main.MainActivity
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.ExternalBtTransportPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeAaHandshakeManager
@@ -128,11 +130,23 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private var lastLockedHintMs = 0L
     /** Follows the current touch on a locked unit when "Gestures while locked" is on. */
     private var lockedGesture: LockedGestureTracker? = null
+
+    // "Lock again when idle": the countdown, and the screen-on that follows the lock. Its own
+    // handler, because the wake has to outlive the pause that the dark screen brings.
+    private val relockHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val relockRunnable = Runnable { lockIdleUnit() }
+    private val relockWakeRunnable = Runnable { wakeAfterRelock() }
+    private val relockWakeExpiryRunnable = Runnable { relockWakeOwed = false }
+    private var relockWakeOwed = false
+    private var lastRelockArmMs = 0L
     private var isLockStateReceiverRegistered = false
     private val lockStateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
-                Intent.ACTION_SCREEN_OFF -> refreshLockedInput("screen off", screenOff = true)
+                Intent.ACTION_SCREEN_OFF -> {
+                    refreshLockedInput("screen off", screenOff = true)
+                    onScreenOffAfterRelock()
+                }
                 Intent.ACTION_SCREEN_ON -> refreshLockedInput("screen on")
                 Intent.ACTION_USER_PRESENT -> refreshLockedInput("unlocked")
             }
@@ -332,6 +346,13 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
     private var lastSurfaceSetMs = 0L
     private val relaunchRecovery = com.andrerinas.openheadunit.decoder.video.SurfaceRecoveryState()
+
+    /** The dialog Stop: ends the service when Exit stops everything is on, else the session. */
+    private fun requestProjectionStop() {
+        val action = if (ExitActionPolicy.dialogStop(settings.exitStopsEverything) == ExitActionPolicy.Action.STOP_SERVICE)
+            AapService.ACTION_STOP_SERVICE else AapService.ACTION_DISCONNECT
+        ContextCompat.startForegroundService(this, Intent(this, AapService::class.java).apply { this.action = action })
+    }
 
     /** The service revokes the retained WPP lease before publishing Disconnected. */
     private fun requestProjectionExit() {
@@ -1421,6 +1442,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     override fun onPause() {
         clearTwoFingerTracking()
         isForeground = false
+        stopIdleRelock()
         AppLog.i("AapProjectionActivity: onPause")
         super.onPause()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) setTurnScreenOn(false)
@@ -1440,6 +1462,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         watchdogHandler.removeCallbacks(exitRunnable)
         watchdogHandler.removeCallbacks(fytCallScreenRunnable)
         FytCallScreen.restore(this)
+        TsMainUiAudioChannel.cancel()
         if (isOrientationReceiverRegistered) {
             unregisterReceiver(orientationReceiver)
             isOrientationReceiverRegistered = false
@@ -1498,10 +1521,13 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         applyShowOverLockScreen()
         refreshLockedInput("resume")
         keyBindingSnapshot.reload()
+        armIdleRelock()
         closeCallRaiseEpisode("the projection is back in front")
         AppLog.i("AapProjectionActivity: onResume")
         // Coming back from the stock car screen on a Topway unit leaves the speakers on the car.
-        TsMainUiAudioChannel.restore(this, "projection resumed")
+        // Only ask MainUI for Android audio when Audio Sink is enabled; when audio stays on OEM
+        // car Bluetooth, sending CLOSEMEDIA forces iDrive/NTG5.2 to switch away to AUX/radio.
+        TsMainUiAudioChannel.restore(this, "projection resumed", settings.enableAudioSink)
         showAuxDisplay()
         // Show the one-time rename notice even here, on top of an active projection.
         RenameNotice.maybeShow(this, App.provide(this).settings)
@@ -1606,8 +1632,10 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         AppLog.i("AapProjectionActivity: locked-unit input hold ${if (engage) "on" else "off"} ($reason)")
         if (!engage) {
             syncLockedView()
+            armIdleRelock()
             return
         }
+        stopIdleRelock()
         exitDialog?.dismiss()
         exitDialog = null
         (supportFragmentManager.findFragmentByTag("quick_settings") as? androidx.fragment.app.DialogFragment)
@@ -1647,6 +1675,65 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private fun chooseLockedView(overlay: Boolean) {
         settings.lockedOverlayChosen = overlay
         syncLockedView()
+    }
+
+    /** Restarts the countdown of "Lock again when idle", or stops it when it should not run. */
+    private fun armIdleRelock() {
+        relockHandler.removeCallbacks(relockRunnable)
+        lastRelockArmMs = SystemClock.elapsedRealtime()
+        val seconds = IdleRelockPolicy.normalize(settings.relockIdleSeconds)
+        if (!IdleRelockPolicy.shouldRun(settings.showOverLockScreen, seconds, LockedInputPolicy.engaged, isForeground)) return
+        relockHandler.postDelayed(relockRunnable, seconds * 1000L)
+    }
+
+    private fun stopIdleRelock() {
+        relockHandler.removeCallbacks(relockRunnable)
+    }
+
+    /** A touch or key on the unlocked projection restarts the countdown, at most once a second. */
+    private fun noteUseForIdleRelock() {
+        if (SystemClock.elapsedRealtime() - lastRelockArmMs >= RELOCK_REARM_MIN_MS) armIdleRelock()
+    }
+
+    /**
+     * The countdown ran out: lock the unit. The lock darkens the screen; [onScreenOffAfterRelock]
+     * lights it again, and the map is back over the lock screen with input held.
+     */
+    private fun lockIdleUnit() {
+        val seconds = IdleRelockPolicy.normalize(settings.relockIdleSeconds)
+        if (!IdleRelockPolicy.shouldRun(settings.showOverLockScreen, seconds, LockedInputPolicy.engaged, isForeground)) return
+        relockWakeOwed = true
+        if (!ScreenPower.turnOff(this)) {
+            relockWakeOwed = false
+            AppLog.w("AapProjectionActivity: untouched for ${seconds}s but the unit cannot be locked, no device admin grant")
+            return
+        }
+        AppLog.i("AapProjectionActivity: untouched for ${seconds}s while unlocked, locking the unit again")
+        // Hold input from this moment, not from the screen-off broadcast that follows.
+        refreshLockedInput("idle lock", screenOff = true)
+        relockHandler.removeCallbacks(relockWakeExpiryRunnable)
+        relockHandler.postDelayed(relockWakeExpiryRunnable, RELOCK_WAKE_WINDOW_MS)
+    }
+
+    /** The screen went dark. When the idle lock did that, light it again shortly after. */
+    private fun onScreenOffAfterRelock() {
+        if (!relockWakeOwed) return
+        relockWakeOwed = false
+        relockHandler.removeCallbacks(relockWakeExpiryRunnable)
+        relockHandler.postDelayed(relockWakeRunnable, RELOCK_WAKE_DELAY_MS)
+    }
+
+    /** Asks the service for its screen-on, the one that also follows returning power. */
+    private fun wakeAfterRelock() {
+        AppLog.i("AapProjectionActivity: lighting the screen again after the idle lock")
+        try {
+            ContextCompat.startForegroundService(this, Intent(this, AapService::class.java).apply {
+                action = AapService.ACTION_TURN_SCREEN_ON
+            })
+        } catch (e: Exception) {
+            AppLog.w("AapProjectionActivity: screen-on request after the idle lock failed: ${e.message}")
+            ScreenPower.wakeBriefly(this)
+        }
     }
 
     /** Asks the system to lift the keyguard; a secure one shows its PIN, pattern or password screen. */
@@ -2182,7 +2269,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
                 val selected = options[which]
                 when (selected.titleResId) {
                     R.string.exit_dialog_stop -> {
-                        requestProjectionExit()
+                        requestProjectionStop()
                         finish()
                     }
                     R.string.exit_dialog_end_stay_armed -> {
@@ -2485,6 +2572,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             return true
         }
         lockedGesture = null
+        noteUseForIdleRelock()
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
             consumeGestureUntilUp = false
             clearTwoFingerTracking()
@@ -3044,6 +3132,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
                 else -> true
             }
         }
+        noteUseForIdleRelock()
 
         if (ProjectionKeyPolicy.isIgnored(cachedKeyBindings, event.keyCode, "projection")) {
             return true
@@ -3076,14 +3165,28 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         }
 
         // A bound volume key goes on to CommManager like any other key.
+        // Unbound media keys that MediaKeyRoutingPolicy leaves to OEM Bluetooth/firmware must also
+        // pass through via super.dispatchKeyEvent instead of being swallowed here.
+        val btLinkForMedia = if (ProjectionKeyPolicy.isMediaKey(event.keyCode)) {
+            commManager.btMediaLinkForKeys()
+        } else {
+            null
+        }
         if (event.keyCode == KeyEvent.KEYCODE_BACK ||
             ProjectionKeyPolicy.isLocalKey(event.keyCode, cachedKeyBindings, volumeToPhone, "projection") ||
-            (ProjectionKeyPolicy.isVolumeKey(event.keyCode) && !transportStarted)) {
+            (ProjectionKeyPolicy.isVolumeKey(event.keyCode) && !transportStarted) ||
+            ProjectionKeyPolicy.mediaKeyLeftToFirmware(
+                event.keyCode, cachedKeyBindings, settings.mediaKeyRouting, btLinkForMedia
+            )) {
             return super.dispatchKeyEvent(event)
         }
 
-        // 2. Funnel all other keys to CommManager
-        commManager.sendKey(event.keyCode, event.action == KeyEvent.ACTION_DOWN, event.downTime, "projection")
+        // 2. Funnel all other keys to CommManager. A media key it leaves to another consumer falls
+        // through to the system, which routes it to the media session actually playing - without
+        // this, holding a key back here only means the button does nothing at all.
+        if (!commManager.sendKey(event.keyCode, event.action == KeyEvent.ACTION_DOWN, event.downTime, "projection")) {
+            return super.dispatchKeyEvent(event)
+        }
         return true
     }
 
@@ -3152,6 +3255,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             unregisterReceiver(lockStateReceiver)
             isLockStateReceiverRegistered = false
         }
+        relockHandler.removeCallbacksAndMessages(null)
         exitDialog = null
         // Defensive cleanup: if the activity is destroyed while the loading
         // overlay is still up (early connection failure, system kill,
@@ -3180,6 +3284,12 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         private const val RETURN_REARM_DELAY_MS = 300L
         /** Shortest gap between two "Locked" hints. */
         private const val LOCKED_HINT_INTERVAL_MS = 5_000L
+        /** Shortest gap between two restarts of the idle countdown by touches and keys. */
+        private const val RELOCK_REARM_MIN_MS = 1_000L
+        /** From the screen going dark after an idle lock to the request that lights it again. */
+        private const val RELOCK_WAKE_DELAY_MS = 400L
+        /** How long an idle lock waits for its screen-off before it stops expecting one. */
+        private const val RELOCK_WAKE_WINDOW_MS = 3_000L
         const val EXTRA_FOCUS = "focus"
 
         /** Set by a caller that opens this screen just before it starts a session. */

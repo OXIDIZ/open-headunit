@@ -94,8 +94,8 @@ android {
         applicationId = "com.geely.headunitrevived"
         minSdk = 16
         targetSdk = 36
-        versionCode = 127
-        versionName = "4.1.0"
+        versionCode = 129
+        versionName = "4.2.0-beta1"
         setProperty("archivesBaseName", "${applicationId}_${versionName}")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled = true
@@ -182,7 +182,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
-                getDefaultProguardFile("proguard-android.txt"),
+                getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-project.txt"
             )
 
@@ -270,6 +270,8 @@ dependencies {
     // Conscrypt (Flavor specific: 2.6.1 for Playstore 16KB alignment; 2.5.3 for Github minSdk 16)
     "playstoreImplementation"("org.conscrypt:conscrypt-android:2.6.1")
     "githubImplementation"("org.conscrypt:conscrypt-android:2.5.3")
+    // Native CarPlay: X25519, Ed25519, HKDF and ChaCha20-Poly1305. Both flavors, so shared code compiles.
+    implementation("org.bouncycastle:bcprov-jdk18on:1.79")
 
     implementation("com.google.protobuf:protobuf-java:3.25.5")
     implementation("androidx.activity:activity-ktx:1.8.2")
@@ -335,6 +337,9 @@ kotlin {
 }
 
 // Two test JVMs cut the local suite from about 2.5 to 1.7 minutes; both orders pass.
+// Robolectric loads multiple Android SDKs plus the merged resource table across 6,800+ tests,
+// which exceeds Gradle's default 512 MB worker heap.
 tasks.withType<Test>().configureEach {
     maxParallelForks = 2
+    maxHeapSize = "1536m"
 }

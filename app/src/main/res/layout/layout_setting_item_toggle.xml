@@ -82,13 +82,4 @@
         android:layout_marginLeft="16dp"
         android:background="@null" />
 
-    <androidx.appcompat.widget.AppCompatCheckBox
-        android:id="@+id/settingCheckBox"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginLeft="16dp"
-        android:gravity="center"
-        android:visibility="gone" />
-
 </LinearLayout>

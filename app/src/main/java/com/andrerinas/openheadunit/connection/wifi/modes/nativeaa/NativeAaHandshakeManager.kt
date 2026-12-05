@@ -2854,6 +2854,13 @@ class NativeAaHandshakeManager(
                     }
                     PokeReadinessPolicy.Step.POKE -> {}
                 }
+                if (settings.nativeDriverSelectionMode == NativeDriverSelectionPolicy.Mode.ALWAYS &&
+                    pendingSelectionTargetMac == null
+                ) {
+                    AppLog.i("NativeAA: Driver selection is ALWAYS — waiting for explicit user pick instead of auto-poking.")
+                    ConnectionStageTracker.retreat(ConnectionStage.WAKING_PHONE, ConnectionStage.WAITING_FOR_PHONE)
+                    break
+                }
                 // Asked of the screen, never of the settings, and on every pass rather than once on
                 // entry: deferring on shouldShowSelector() stranded a unit nobody was in front of,
                 // and deciding it on entry made the deadline wait for the next credential delivery,
@@ -2933,7 +2940,22 @@ class NativeAaHandshakeManager(
                 // Only these phones can leave the refusing pick out; a pick the driver named keeps its slow asks.
                 val unplannedPick = HandsFreeRefusalPolicy.unplannedAsk(refusingPick.reference, plannedDevices.map { it.address })
                     ?.let { mac -> try { adapter.getRemoteDevice(mac) } catch (_: Exception) { null } }
-                val devicesToPoke = plannedDevices + listOfNotNull(unplannedPick)
+                val carPlayEnabled = settings.showsCarPlay() &&
+                    com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeWiring.enabled(context)
+                val knownCarPlayMacs = if (carPlayEnabled) {
+                    com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessManager.knownPhoneMacs(context)
+                } else emptySet()
+                val devicesToPoke = (plannedDevices + listOfNotNull(unplannedPick)).filterNot { dev ->
+                    carPlayEnabled && DriverPlatformPolicy.detectPlatform(
+                        mac = dev.address,
+                        name = runCatching { dev.name }.getOrNull(),
+                        uuids = runCatching { dev.uuids?.map { it.uuid.toString() } }.getOrNull(),
+                        knownCarPlayMacs = knownCarPlayMacs,
+                        provenAaMacs = settings.nativeProvenPhones,
+                        carPlayEnabled = true,
+                        androidAutoEnabled = settings.showsAndroidAuto(),
+                    ) == DriverPlatformPolicy.Platform.CARPLAY
+                }
                 if (candidates.offered.isEmpty()) {
                     AppLog.w(
                         "NativeAA: no paired device advertises the Audio Gateway record, so nothing " +
@@ -4157,11 +4179,9 @@ class NativeAaHandshakeManager(
                 if (readerClosed) {
                     delay(budgetMs)
                 } else {
-                    // Polled with tryReceive() rather than awaited with a timeout around
-                    // receive(): cancelling a suspended receive can consume the element it was
-                    // about to hand over, and losing the phone's Type 2 that way would stall the
-                    // handshake until its stage deadline for no visible reason. tryReceive()
-                    // cannot lose anything; 25 ms of latency costs nothing here.
+                    // tryReceive(), not receive() under a timeout: cancelling a suspended receive
+                    // can consume the phone's Type 2 and stall the handshake to its deadline.
+                    // The step comes from the session: 25 ms in the exchange, one tick when held.
                     val deadline = SystemClock.elapsedRealtime() + budgetMs
                     var msg: ProtobufMessage? = null
                     while (true) {
@@ -4177,7 +4197,7 @@ class NativeAaHandshakeManager(
                             break
                         }
                         if (SystemClock.elapsedRealtime() >= deadline) break
-                        delay(25)
+                        delay(session.pollStepMs())
                     }
                     if (msg != null) {
                         AppLog.i("NativeAA: [RX] Received Type ${msg.type} (Payload size: ${msg.payload.size})")
