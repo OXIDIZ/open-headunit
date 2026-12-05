@@ -39,8 +39,10 @@ jobs:
           GEELY_SIGNING: ${{ secrets.GEELY_SIGNING }}
         run: python3 tools/geely/configure_signing.py
       - name: Test and assemble
+        env:
+          SIGNING_CONFIGURED: ${{ steps.signing.outputs.configured }}
         run: |
-          test "${{ steps.signing.outputs.configured }}" = true
+          test "$SIGNING_CONFIGURED" = true
           ./gradlew :app:testGithubDebugUnitTest :app:assembleGithubRelease --stacktrace
       - name: Verify and name test APK
         run: |
