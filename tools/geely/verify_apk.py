@@ -45,10 +45,19 @@ def verify(apk, sdk, require_signature=False):
     assert navigation_permissions == {f"{manifest.get('package')}.permission.NAVIGATION_UPDATE": "signature"}, \
         f"Unexpected navigation permissions: {navigation_permissions}"
     application = manifest.find("application")
-    receivers = [e for e in application.findall("receiver") if e.get(ANDROID + "name", "").endswith(".CarKeyBroadcastReceiver")]
-    assert len(receivers) == 1
-    actions = {e.get(ANDROID + "name") for e in receivers[0].findall("intent-filter/action")}
-    assert actions == ECARX, f"Unexpected OEM receiver actions: {actions}"
+    receiver_actions = {
+        receiver.get(ANDROID + "name"): {e.get(ANDROID + "name") for e in receiver.findall("intent-filter/action")}
+        for receiver in application.findall("receiver")
+    }
+    assert not any(".connection.carkey." in name for name in receiver_actions), "OEM key receiver is present"
+    assert not any(ECARX & actions for actions in receiver_actions.values()), "Direct ECARX events are registered"
+    assert "android.intent.action.MEDIA_BUTTON" in receiver_actions.get("androidx.media.session.MediaButtonReceiver", set()), \
+        "The Android media button route used by GInputBridge is missing"
+    aap_service = application.find(f"service[@{ANDROID}name='com.andrerinas.openheadunit.aap.AapService']")
+    assert aap_service is not None and any(
+        action.get(ANDROID + "name") == "android.intent.action.MEDIA_BUTTON"
+        for action in aap_service.findall("intent-filter/action")
+    ), "MediaButtonReceiver cannot route media buttons to the projection service"
     for provider in application.findall("provider"):
         assert provider.get(ANDROID + "authorities", "").startswith("com.geely.headunitrevived."), "Provider ID still belongs to upstream"
     locales_match = re.search(r"^locales:(.*)$", badging, re.MULTILINE)

@@ -11,8 +11,8 @@ import java.util.Locale
  * events that never exist in that form at all. The button reaches the MCU, the MCU reaches
  * `com.byd.multimediaservice` over a serial link, and that userspace service broadcasts a raw byte
  * frame. Nothing writes to `/dev/input/event*`, so `InputReader` never runs and there is no
- * `KeyEvent` for [com.andrerinas.openheadunit.connection.carkey.CarKeyBroadcastReceiver] to pick out
- * of a `MEDIA_BUTTON` intent — the stock player's own `MEDIA_BUTTON` registration on this firmware
+ * `KeyEvent` for a media button receiver to pick out of a `MEDIA_BUTTON` intent. The stock player's
+ * own `MEDIA_BUTTON` registration on this firmware
  * points at a class that is not in its APK, because there is nothing on the other end of that path.
  * Measured directly: three confirmed key presses inside a window where an activity's
  * `dispatchKeyEvent` was logging every event produced zero dispatches.

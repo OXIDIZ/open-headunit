@@ -14,10 +14,7 @@ import com.andrerinas.openheadunit.utils.AppLog
  *
  * These units deliver their media buttons as raw byte frames on an unprotected broadcast from
  * `com.byd.multimediaservice`, never as Android key events — see [BydPanelKey] for why the standard
- * path cannot see them at all. That makes this the one car-key receiver that has to decode a
- * payload rather than read a key code out of an extra, which is why it lives apart from
- * [com.andrerinas.openheadunit.connection.carkey.CarKeyBroadcastReceiver] and its table of OEM
- * actions.
+ * path cannot see them at all. This receiver decodes the BYD payload to extract the key code.
  *
  * The frame carries a press with no matching release, so each one becomes a full click.
  * `CommManager` de-duplicates and decides whether the key reaches Android Auto at all, including
@@ -47,10 +44,7 @@ class CarBydReceiver : BroadcastReceiver(), CarKeyReceiver {
      * installed app can `sendBroadcast` a well-formed frame, and a receiver cannot tell an injected
      * one from a real press. [BydPanelKey.panelKeyCode] bounds that to the panel key space rather
      * than preventing it, and `CommManager` will only forward while a projection is actually running
-     * — but within those bounds an injected frame is indistinguishable from a button press. The same
-     * is already true of every action
-     * [com.andrerinas.openheadunit.connection.carkey.CarKeyBroadcastReceiver] listens on, including
-     * `MEDIA_BUTTON`.
+     * — but within those bounds an injected frame is indistinguishable from a button press.
      */
     override val isSupported = true
 

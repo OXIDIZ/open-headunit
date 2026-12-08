@@ -15,12 +15,9 @@ interface CarKeyReceiver {
         const val SOURCE = "carkey"
         const val DEBUG_KEY_ACTION = "com.andrerinas.openheadunit.DEBUG_KEY"
 
+        /** GInputBridge handles the wheel on Geely and controls the Android media session. */
         @JvmStatic
-        fun newDefaultReceivers(): Array<CarKeyReceiver> {
-            return arrayOf(
-                CarKeyBroadcastReceiver(),
-            )
-        }
+        fun newDefaultReceivers(): Array<CarKeyReceiver> = emptyArray()
     }
 
     val isSupported: Boolean

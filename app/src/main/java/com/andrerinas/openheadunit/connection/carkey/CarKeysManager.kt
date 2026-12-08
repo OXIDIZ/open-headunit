@@ -20,7 +20,7 @@ class CarKeysManager {
     var onLearnStateChanged: (() -> Unit)? = null
 
     /**
-     * Registers baseline (non-session-scoped) receivers like CarKeyBroadcastReceiver and CarBydReceiver.
+     * Registers baseline (non-session-scoped) receivers such as CarBydReceiver.
      * Safe to run throughout AapService lifecycle because they do not hijack system focus.
      */
     fun registerIdleReceivers(context: Context) {
