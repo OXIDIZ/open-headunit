@@ -324,6 +324,7 @@
     <string name="car_signal_headlights_on">เปิด</string>
     <string name="car_signal_headlights_off">ปิด</string>
     <string name="car_signal_calibration_saved">บันทึกและนำการปรับเทียบ ILL+ ไปใช้แล้ว</string>
+    <string name="theme_signal_help">หัวเครื่องบางรุ่นเก็บธีมสว่าง/มืดไว้ในการตั้งค่าระบบของตัวเองและไม่เปลี่ยนโหมดกลางคืนของ Android แอปจะทำตามการตั้งค่านั้น และสีแถบระบบของแต่ละธีมจะเปลี่ยนตามไปด้วย</string>
     <string name="night_mode_start">เวลาเริ่มต้นโหมดกลางคืน</string>
     <string name="night_mode_end">เวลาสิ้นสุดโหมดกลางคืน</string>
     <string name="night_mode_time_help">โหมดมืดเปิดทุกวันตั้งแต่เวลาเริ่มจนถึงเวลาสิ้นสุด ช่วงเวลาอาจข้ามเที่ยงคืนได้ เช่น 22:00 ถึง 06:00 เวลาใช้นาฬิกาของอุปกรณ์นี้</string>
@@ -1193,6 +1194,8 @@
     <string name="overlay_field_memory">หน่วยความจำว่าง</string>
     <string name="overlay_field_wifi_signal">สัญญาณ Wi-Fi</string>
     <string name="overlay_field_wifi_signal_summary">สัญญาณของเครือข่าย Wi-Fi ที่อุปกรณ์เชื่อมต่อ หน่วย dBm</string>
+    <string name="overlay_field_bitrate">บิตเรตของลิงก์</string>
+    <string name="overlay_field_bitrate_summary">ข้อมูลที่โทรศัพท์ส่งมายังอุปกรณ์นี้หลังถอดรหัส หน่วย Mbps: รวม วิดีโอ และเสียง</string>
     <string name="performance_overlay_no_lines">ไม่มีบรรทัด</string>
     <string name="show_performance_overlay">แสดงข้อมูลประสิทธิภาพ</string>
     <string name="overlay_position">ตำแหน่งข้อมูลประสิทธิภาพ</string>

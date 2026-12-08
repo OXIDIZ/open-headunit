@@ -115,6 +115,7 @@
     <string name="car_signal_headlights_on">Accesi</string>
     <string name="car_signal_headlights_off">Spenti</string>
     <string name="car_signal_calibration_saved">Calibrazione ILL+ salvata e applicata</string>
+    <string name="theme_signal_help">Alcune autoradio conservano il tema chiaro/scuro in un\'impostazione di sistema propria e non cambiano mai la modalità notte di Android. L\'app segue allora quell\'impostazione e i colori delle barre di sistema per ogni tema cambiano con essa.</string>
     <string name="night_mode_start">Ora inizio modalità notte</string>
     <string name="night_mode_end">Ora fine modalità notte</string>
     <string name="night_mode_time_help">La modalità scura è attiva ogni giorno dall\'ora di inizio all\'ora di fine. L\'intervallo può superare la mezzanotte, ad esempio dalle 22:00 alle 06:00. Gli orari seguono l\'orologio di questa unità.</string>
@@ -667,6 +668,8 @@
     <string name="overlay_field_memory">Memoria libera</string>
     <string name="overlay_field_wifi_signal">Segnale Wi-Fi</string>
     <string name="overlay_field_wifi_signal_summary">Segnale della rete Wi-Fi a cui l\'unità è collegata, in dBm.</string>
+    <string name="overlay_field_bitrate">Bitrate del collegamento</string>
+    <string name="overlay_field_bitrate_summary">Dati che il telefono invia a questa unità dopo la decifratura, in Mbps: totale, video e audio.</string>
     <string name="performance_overlay_no_lines">Nessuna riga</string>
     <string name="show_performance_overlay">Mostra pannello prestazioni</string>
     <string name="overlay_position">Posizione del pannello prestazioni</string>

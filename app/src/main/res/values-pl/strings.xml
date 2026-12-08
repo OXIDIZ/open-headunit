@@ -115,6 +115,7 @@
     <string name="car_signal_headlights_on">Włączone</string>
     <string name="car_signal_headlights_off">Wyłączone</string>
     <string name="car_signal_calibration_saved">Kalibracja ILL+ została zapisana i zastosowana</string>
+    <string name="theme_signal_help">Niektóre jednostki główne zapisują jasny/ciemny motyw we własnym ustawieniu systemowym i nigdy nie zmieniają trybu nocnego Androida. Aplikacja podąża wtedy za tym ustawieniem, a kolory pasków systemowych dla każdego motywu zmieniają się razem z nim.</string>
     <string name="night_mode_start">Czas rozpoczęcia trybu nocnego</string>
     <string name="night_mode_end">Czas zakończenia trybu nocnego</string>
     <string name="night_mode_time_help">Tryb ciemny jest włączony codziennie od godziny początkowej do końcowej. Przedział może obejmować północ, na przykład od 22:00 do 06:00. Godziny wynikają z zegara tej stacji.</string>
@@ -665,6 +666,8 @@
     <string name="overlay_field_memory">Wolna pamięć</string>
     <string name="overlay_field_wifi_signal">Sygnał Wi-Fi</string>
     <string name="overlay_field_wifi_signal_summary">Sygnał sieci Wi-Fi, z którą połączyła się stacja, w dBm.</string>
+    <string name="overlay_field_bitrate">Przepływność łącza</string>
+    <string name="overlay_field_bitrate_summary">Dane wysyłane przez telefon do tego urządzenia po odszyfrowaniu, w Mb/s: łącznie, wideo i dźwięk.</string>
     <string name="performance_overlay_no_lines">Brak wierszy</string>
     <string name="show_performance_overlay">Pokaż nakładkę wydajności</string>
     <string name="overlay_position">Pozycja nakładki wydajności</string>

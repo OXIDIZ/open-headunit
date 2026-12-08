@@ -54,6 +54,7 @@ import com.andrerinas.openheadunit.decoder.video.VideoDecoder
 import com.andrerinas.openheadunit.decoder.video.VideoDimensions
 import com.andrerinas.openheadunit.decoder.video.VideoDimensionsListener
 import com.andrerinas.openheadunit.utils.AppLog
+import com.andrerinas.openheadunit.utils.AppThemeManager
 import com.andrerinas.openheadunit.utils.ScreenPower
 import com.andrerinas.openheadunit.input.KeyLearnPolicy
 import com.andrerinas.openheadunit.input.LockedInputPolicy
@@ -226,7 +227,12 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private var nightOverlayWhileLockedOn = false
     private var dimmerView: ProjectionDimmerView? = null
     private val performanceOverlay by lazy {
-        PerformanceOverlay(settings) { videoDecoder.lastFrameRenderedMs }
+        PerformanceOverlay(
+            settings,
+            { videoDecoder.lastFrameRenderedMs },
+            { commManager.inboundTotals },
+            { commManager.inboundWindowEdge }
+        )
     }
 
     private var isOrientationReceiverRegistered = false
@@ -721,15 +727,21 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
             updateDesaturation(com.andrerinas.openheadunit.utils.NightMode(settings, false).current)
 
-            if (settings.showPerformanceOverlay && !performanceOverlay.isAttached) {
-                attachPerformanceOverlay()
-            } else if (!settings.showPerformanceOverlay && performanceOverlay.isAttached) {
-                performanceOverlay.setVisible(false)
-                performanceOverlay.stop()
-            } else if (settings.showPerformanceOverlay && performanceOverlay.isAttached) {
-                performanceOverlay.setVisible(true)
-                performanceOverlay.start()
-            }
+            applyOverlaySettings()
+        }
+    }
+
+    /** Applies the stored overlay lines, side and visibility; in picture-in-picture only the lines. */
+    private fun applyOverlaySettings() {
+        performanceOverlay.reload()
+        if (App.isPiPActive) return
+        if (settings.showPerformanceOverlay && !performanceOverlay.isAttached) {
+            attachPerformanceOverlay()
+        } else if (!settings.showPerformanceOverlay && performanceOverlay.isAttached) {
+            performanceOverlay.hide()
+        } else if (settings.showPerformanceOverlay && performanceOverlay.isAttached) {
+            performanceOverlay.setVisible(true)
+            performanceOverlay.start()
         }
     }
 
@@ -1163,7 +1175,12 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action == "com.andrerinas.openheadunit.ACTION_FINISH_ACTIVITIES") {
                 AppLog.i("AapProjectionActivity: Received finish request. Closing.")
-                finish()
+                if (ExitActionPolicy.removeFromRecents(settings.exitStopsEverything) &&
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    finishAndRemoveTask()
+                } else {
+                    finish()
+                }
             }
         }
     }
@@ -1189,6 +1206,13 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         registerAudioModeListener()
 
         setContentView(R.layout.activity_headunit)
+
+        // This screen is not a BaseActivity, so a change of the app theme does not reach it as a
+        // recreate. The own bar color of the theme is applied again right away instead.
+        val appliedThemeVersion = AppThemeManager.themeVersion.value
+        AppThemeManager.themeVersion.observe(this) { version ->
+            if (version != appliedThemeVersion) window.decorView.post { refreshBarColors() }
+        }
 
         if (settings.showPerformanceOverlay) {
             attachPerformanceOverlay()
@@ -1524,6 +1548,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         armIdleRelock()
         closeCallRaiseEpisode("the projection is back in front")
         AppLog.i("AapProjectionActivity: onResume")
+        applyOverlaySettings()
         // Coming back from the stock car screen on a Topway unit leaves the speakers on the car.
         // Only ask MainUI for Android audio when Audio Sink is enabled; when audio stays on OEM
         // car Bluetooth, sending CLOSEMEDIA forces iDrive/NTG5.2 to switch away to AUX/radio.
@@ -2163,6 +2188,13 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
                 it.suspend()
             } catch (_: Exception) {}
         }
+    }
+
+    /** Paints the bars with the own color of the theme that is showing now, or takes it off. */
+    private fun refreshBarColors() {
+        if (ActivityState.isGone(this)) return
+        val mode = activityFullscreenOverride ?: settings.fullscreenMode
+        SystemUI.applyBarColors(window, settings.systemBarColorFor(SystemUI.isNightUi(this)), mode)
     }
 
     private fun setFullscreen() {
@@ -3339,6 +3371,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         super.onConfigurationChanged(newConfig)
         nightOverlay?.updateTextSizes()
         AppLog.i("[AapProjectionActivity] onConfigurationChanged: orientation=${newConfig.orientation}")
+        refreshBarColors()
         if (!HeadUnitScreenConfig.isResolutionLocked) {
             HeadUnitScreenConfig.init(this, resources.displayMetrics, settings)
         }
