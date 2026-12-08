@@ -20,6 +20,7 @@ class SettingsPendingCopy {
     var useGps: Boolean? = null
     var useCarGnssBridge: Boolean? = null
     var showNavigationNotifications: Boolean? = null
+    var navigationUpdateSharePackages: Set<String>? = null
     var syncMediaSessionAaMetadata: Boolean? = null
     var autoResumePlaybackOnReconnect: Boolean? = null
     var resolution: Int? = null
@@ -128,6 +129,7 @@ class SettingsPendingCopy {
         useGps = settings.useGpsForNavigation
         useCarGnssBridge = settings.useCarGnssBridge
         showNavigationNotifications = settings.showNavigationNotifications
+        navigationUpdateSharePackages = settings.navigationUpdateSharePackages
         syncMediaSessionAaMetadata = settings.syncMediaSessionWithAaMetadata
         autoResumePlaybackOnReconnect = settings.autoResumePlaybackOnReconnect
         resolution = settings.resolutionId
@@ -242,6 +244,7 @@ class SettingsPendingCopy {
         useGps != settings.useGpsForNavigation ||
         useCarGnssBridge != settings.useCarGnssBridge ||
         showNavigationNotifications != settings.showNavigationNotifications ||
+        navigationUpdateSharePackages != settings.navigationUpdateSharePackages ||
         syncMediaSessionAaMetadata != settings.syncMediaSessionWithAaMetadata ||
         autoResumePlaybackOnReconnect != settings.autoResumePlaybackOnReconnect ||
         resolution != settings.resolutionId ||

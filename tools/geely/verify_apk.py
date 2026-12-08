@@ -37,7 +37,13 @@ def verify(apk, sdk, require_signature=False):
         assert label == "Android Auto", f"Unexpected localized launcher label: {label}"
     permissions = {e.get(ANDROID + "name") for e in manifest.findall("uses-permission")}
     assert "android.permission.TURN_SCREEN_ON" not in permissions
-    assert not any("NAVIGATION_UPDATE" in e.get(ANDROID + "name", "") for e in manifest.findall("permission"))
+    navigation_permissions = {
+        e.get(ANDROID + "name"): e.get(ANDROID + "protectionLevel")
+        for e in manifest.findall("permission")
+        if e.get(ANDROID + "name", "").endswith(".permission.NAVIGATION_UPDATE")
+    }
+    assert navigation_permissions == {f"{manifest.get('package')}.permission.NAVIGATION_UPDATE": "signature"}, \
+        f"Unexpected navigation permissions: {navigation_permissions}"
     application = manifest.find("application")
     receivers = [e for e in application.findall("receiver") if e.get(ANDROID + "name", "").endswith(".CarKeyBroadcastReceiver")]
     assert len(receivers) == 1
