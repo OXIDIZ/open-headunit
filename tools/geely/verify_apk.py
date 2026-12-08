@@ -53,7 +53,7 @@ def verify(apk, sdk, require_signature=False):
         for receiver in application.findall("receiver")
     }
     assert not any(".connection.carkey." in name for name in receiver_actions), "OEM key receiver is present"
-    assert not any(ECARX & actions for actions in receiver_actions.values()), "Direct ECARX events are registered"
+    assert not any(ECARX & actions for actions in receiver_actions.values()), "ECARX actions are listed in the APK manifest"
     assert "android.intent.action.MEDIA_BUTTON" in receiver_actions.get("androidx.media.session.MediaButtonReceiver", set()), \
         "The Android media button route used by GInputBridge is missing"
     aap_service = application.find(f"service[@{ANDROID}name='com.andrerinas.openheadunit.aap.AapService']")

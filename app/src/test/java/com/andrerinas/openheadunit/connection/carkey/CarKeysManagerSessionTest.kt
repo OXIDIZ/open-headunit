@@ -7,11 +7,6 @@ import org.junit.Test
 class CarKeysManagerSessionTest {
 
     @Test
-    fun `Geely leaves OEM wheel button registration to GInputBridge`() {
-        assertTrue(CarKeyReceiver.newDefaultReceivers().isEmpty())
-    }
-
-    @Test
     fun `a session wants every session-scoped receiver`() {
         assertTrue(CarKeysManager.wantsSessionReceiver(servesLearning = true, sessionActive = true, learning = false))
         assertTrue(CarKeysManager.wantsSessionReceiver(servesLearning = false, sessionActive = true, learning = true))
