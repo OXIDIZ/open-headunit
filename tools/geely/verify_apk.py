@@ -42,8 +42,11 @@ def verify(apk, sdk, require_signature=False):
         for e in manifest.findall("permission")
         if e.get(ANDROID + "name", "").endswith(".permission.NAVIGATION_UPDATE")
     }
-    assert navigation_permissions == {f"{manifest.get('package')}.permission.NAVIGATION_UPDATE": "signature"}, \
-        f"Unexpected navigation permissions: {navigation_permissions}"
+    navigation_permission = f"{manifest.get('package')}.permission.NAVIGATION_UPDATE"
+    assert set(navigation_permissions) == {navigation_permission}, f"Unexpected navigation permissions: {navigation_permissions}"
+    # apkanalyzer can print the numeric android:protectionLevel enum from the binary manifest.
+    assert navigation_permissions[navigation_permission] in {"signature", "0x2", "2"}, \
+        f"Unexpected navigation protection level: {navigation_permissions[navigation_permission]}"
     application = manifest.find("application")
     receiver_actions = {
         receiver.get(ANDROID + "name"): {e.get(ANDROID + "name") for e in receiver.findall("intent-filter/action")}
