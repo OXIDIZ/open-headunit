@@ -30,18 +30,19 @@ class CarKeyBroadcastReceiverKeyTest {
     @Test fun `service startup registers both ECARX actions until teardown`() {
         val app = RuntimeEnvironment.getApplication()
         val shadow = shadowOf(app)
+        fun ecarxReceivers() = shadow.registeredReceivers.filter { it.broadcastReceiver is CarKeyBroadcastReceiver }
+        // Robolectric also includes the manifest receiver before the service starts.
+        val initialReceivers = ecarxReceivers()
         val manager = CarKeysManager()
         try {
             manager.registerIdleReceivers(app)
             manager.registerIdleReceivers(app)
-            val filter = shadow.registeredReceivers
-                .filter { it.broadcastReceiver is CarKeyBroadcastReceiver }
-                .single().intentFilter
+            val filter = (ecarxReceivers() - initialReceivers.toSet()).single().intentFilter
             assertEquals(setOf(media, key), (0 until filter.countActions()).map(filter::getAction).toSet())
         } finally {
             manager.unregisterAll()
         }
-        assertFalse(shadow.registeredReceivers.any { it.broadcastReceiver is CarKeyBroadcastReceiver })
+        assertEquals(initialReceivers, ecarxReceivers())
     }
 
     @Test fun `the ECARX receiver ignores standard Android media button broadcasts`() {
