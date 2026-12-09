@@ -24,7 +24,7 @@
 
 ### Кнопки руля ECARX
 
-- При запуске сервиса OHU регистрирует приём `com.ecarx.intent.action.MEDIA_BUTTON` и `com.ecarx.media.action.KEY_EVENT`. Подписка существует в работающем сервисе, как в оригинальном OHU. Штатный Android-приёмник и медиасессия доступны для GInputBridge.
+- В манифесте объявлен приём `com.ecarx.intent.action.MEDIA_BUTTON` и `com.ecarx.media.action.KEY_EVENT`. Прошивка Geely может адресовать события этому приёмнику. Сервис OHU также подписывается на оба события при запуске. Штатный Android-приёмник и медиасессия доступны для GInputBridge.
 
 ### Координаты из Car GNSS Bridge
 

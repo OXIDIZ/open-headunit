@@ -400,6 +400,15 @@
         </receiver>
 
         <receiver
+            android:name=".connection.carkey.CarKeyBroadcastReceiver"
+            android:exported="true">
+            <intent-filter android:priority="1000">
+                <action android:name="com.ecarx.intent.action.MEDIA_BUTTON" />
+                <action android:name="com.ecarx.media.action.KEY_EVENT" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
             android:name=".app.BootCompleteReceiver"
             android:directBootAware="true"
             android:exported="true">

@@ -52,8 +52,16 @@ def verify(apk, sdk, require_signature=False):
         receiver.get(ANDROID + "name"): {e.get(ANDROID + "name") for e in receiver.findall("intent-filter/action")}
         for receiver in application.findall("receiver")
     }
-    assert not any(".connection.carkey." in name for name in receiver_actions), "OEM key receiver is present"
-    assert not any(ECARX & actions for actions in receiver_actions.values()), "ECARX actions are listed in the APK manifest"
+    ecarx_name = "com.andrerinas.openheadunit.connection.carkey.CarKeyBroadcastReceiver"
+    assert all(".connection.carkey." not in name or name == ecarx_name for name in receiver_actions), \
+        "Unexpected OEM key receiver"
+    ecarx_receivers = {name: actions for name, actions in receiver_actions.items() if ECARX & actions}
+    assert ecarx_receivers == {ecarx_name: ECARX}, f"Unexpected ECARX receivers: {ecarx_receivers}"
+    ecarx_receiver = application.find(f"receiver[@{ANDROID}name='{ecarx_name}']")
+    assert ecarx_receiver.get(ANDROID + "exported") == "true", "The ECARX receiver is not exported"
+    ecarx_filters = ecarx_receiver.findall("intent-filter")
+    assert len(ecarx_filters) == 1 and int(ecarx_filters[0].get(ANDROID + "priority", "0"), 0) == 1000, \
+        "The ECARX receiver must have one intent filter with priority 1000"
     assert "android.intent.action.MEDIA_BUTTON" in receiver_actions.get("androidx.media.session.MediaButtonReceiver", set()), \
         "The Android media button route used by GInputBridge is missing"
     aap_service = application.find(f"service[@{ANDROID}name='com.andrerinas.openheadunit.aap.AapService']")
