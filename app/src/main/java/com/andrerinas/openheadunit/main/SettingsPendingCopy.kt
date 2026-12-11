@@ -109,6 +109,7 @@ class SettingsPendingCopy {
     var killOnDisconnect: Boolean? = null
     var autoKillOemApps: Boolean? = null
     var raiseProjectionDuringCall: Boolean? = null
+    var keepCallsOnPhone: Boolean? = null
     var showOverLockScreen: Boolean? = null
     var nightOverlayWhileLocked: Boolean? = null
     var lockedGestures: Boolean? = null
@@ -218,6 +219,7 @@ class SettingsPendingCopy {
         killOnDisconnect = settings.rawKillOnDisconnect
         autoKillOemApps = settings.autoKillOemApps
         raiseProjectionDuringCall = settings.raiseProjectionDuringCall
+        keepCallsOnPhone = settings.keepCallsOnPhone
         showOverLockScreen = settings.showOverLockScreen
         nightOverlayWhileLocked = settings.nightOverlayWhileLocked
         lockedGestures = settings.lockedGestures
@@ -333,6 +335,7 @@ class SettingsPendingCopy {
         killOnDisconnect != settings.rawKillOnDisconnect ||
         autoKillOemApps != settings.autoKillOemApps ||
         raiseProjectionDuringCall != settings.raiseProjectionDuringCall ||
+        keepCallsOnPhone != settings.keepCallsOnPhone ||
         showOverLockScreen != settings.showOverLockScreen ||
         nightOverlayWhileLocked != settings.nightOverlayWhileLocked ||
         lockedGestures != settings.lockedGestures ||

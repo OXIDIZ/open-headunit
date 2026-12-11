@@ -12,6 +12,7 @@ object CarPlayBoxLinkSession {
     const val KEYFRAME_MIN_MS = 1000L
     const val NO_SCREEN_MS = 16000L
 
+    const val BOX_CMD_REQUEST_HOST_UI = 3
     const val BOX_CMD_MIC_ON = 7
     const val BOX_CMD_MIC_OFF = 8
 
@@ -56,11 +57,23 @@ object CarPlayBoxLinkSession {
         object SendKeyframeRequest : Action()
         object MicOn : Action()
         object MicOff : Action()
+        object RequestHostUi : Action()
         data class End(val reason: String) : Action()
         data class Log(val line: String) : Action()
     }
 
     data class Result(val state: State, val actions: List<Action>)
+
+    /**
+     * Whether the projection activity should close. Besides the box link ending, unplugging the
+     * phone from a still-plugged box transitions `Linked(true)` -> `Linked(false)` (`PhoneGone`),
+     * which would otherwise leave the last decoded frame frozen on screen.
+     */
+    fun shouldFinishScreen(phase: Phase, sawPhoneConnected: Boolean): Boolean = when (phase) {
+        is Phase.Ended -> true
+        is Phase.Linked -> !phase.phoneConnected && sawPhoneConnected
+        else -> false
+    }
 
     fun reduce(state: State, event: Event, nowMs: Long): Result {
         if (state.phase is Phase.Ended) return Result(state, emptyList())
@@ -96,6 +109,7 @@ object CarPlayBoxLinkSession {
             Event.SurfaceReady -> keyframe(state.copy(surfaceReady = true), nowMs)
             Event.DecoderAskedKeyframe -> keyframe(state, nowMs)
             is Event.BoxCommand -> when (event.n) {
+                BOX_CMD_REQUEST_HOST_UI -> Result(state, listOf(Action.RequestHostUi))
                 BOX_CMD_MIC_ON -> Result(state, listOf(Action.MicOn))
                 BOX_CMD_MIC_OFF -> Result(state, listOf(Action.MicOff))
                 else -> Result(state, emptyList())

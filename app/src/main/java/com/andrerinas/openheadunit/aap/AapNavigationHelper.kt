@@ -50,6 +50,7 @@ class AapNavigationHelper(
         val timeSeconds: Int?,
         val road: String,
         val currentRoad: String,
+        val destination: String,
         @Deprecated(
             message = "Legacy NextTurnDetail.NextEvent wire value; remove with NavigationUpdateIntent.nextEventType and maneuverTypeToLegacyNextEvent.",
             level = DeprecationLevel.WARNING
@@ -127,7 +128,8 @@ class AapNavigationHelper(
             totalDistanceMeters = prepared.totalDistanceMeters,
             totalTimeSeconds = prepared.totalTimeSeconds,
             estimatedArrival = prepared.estimatedArrival,
-            currentRoad = prepared.currentRoad
+            currentRoad = prepared.currentRoad,
+            destination = prepared.destination
         )
         val appContext = context.applicationContext
         appContext.sendBroadcast(intent, "${BuildConfig.APPLICATION_ID}.permission.NAVIGATION_UPDATE")
@@ -188,6 +190,7 @@ class AapNavigationHelper(
 
         val road = NavigationRoadPolicy.maneuverRoad(state, detail).orEmpty()
         val currentRoad = NavigationRoadPolicy.currentRoad(currentPosition).orEmpty()
+        val destination = NavigationRoadPolicy.destination(state).orEmpty()
 
         val maneuverType = state?.stepsList?.firstOrNull()
             ?.takeIf { it.hasManeuver() }
@@ -237,6 +240,7 @@ class AapNavigationHelper(
             timeSeconds = timeSeconds,
             road = road,
             currentRoad = currentRoad,
+            destination = destination,
             nextEventType = nextEventType,
             actionText = actionText,
             turnSide = turnSide,

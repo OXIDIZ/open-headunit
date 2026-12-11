@@ -36,6 +36,8 @@ import com.andrerinas.openheadunit.connection.CommManager
 import com.andrerinas.openheadunit.contract.KeyIntent
 import com.andrerinas.openheadunit.decoder.video.WarmRelaunchKeyframePolicy
 import com.andrerinas.openheadunit.input.GestureOutcomePolicy
+import com.andrerinas.openheadunit.input.MediaKeyReclaimPolicy
+import com.andrerinas.openheadunit.utils.SystemProperties
 import com.andrerinas.openheadunit.input.ProjectionKeyPolicy
 import com.andrerinas.openheadunit.input.RemoteTouchPolicy
 import com.andrerinas.openheadunit.input.TouchCoordinateMapper
@@ -76,7 +78,6 @@ import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy
 import com.andrerinas.openheadunit.connection.usb.UsbSwitchClaim
 import com.andrerinas.openheadunit.connection.usb.UsbDeviceCompat
 import com.andrerinas.openheadunit.connection.projection.ProjectionConnection
-import com.andrerinas.openheadunit.decoder.audio.CallState
 import com.andrerinas.openheadunit.utils.IntentFilters
 import com.andrerinas.openheadunit.view.IProjectionView
 import com.andrerinas.openheadunit.decoder.video.VideoSurfaceKind
@@ -462,6 +463,32 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     }
 
     private var resumedAtMs = 0L
+    private var reclaimAtMs = 0L
+    private val appIdReadbackRunnable = object : Runnable {
+        override fun run() {
+            val left = MediaKeyReclaimPolicy.remainingMs(reclaimAtMs, SystemClock.elapsedRealtime(),
+                MediaKeyReclaimPolicy.APP_ID_READBACK_MS)
+            if (left > 0) { watchdogHandler.postDelayed(this, left); return }
+            AppLog.i("AapProjectionActivity: media key reclaim sys.app_id after=" +
+                MediaKeyReclaimPolicy.appIdLabel(SystemProperties.get("sys.app_id")))
+        }
+    }
+    // One request per return, after the front has settled; the mixers do the work on their threads.
+    private val mediaKeyReclaimRunnable = object : Runnable {
+        override fun run() {
+            val now = SystemClock.elapsedRealtime()
+            val left = MediaKeyReclaimPolicy.remainingMs(resumedAtMs, now, MediaKeyReclaimPolicy.FRONT_SETTLE_MS)
+            if (left > 0) { watchdogHandler.postDelayed(this, left); return }
+            if (!isForeground) return
+            val before = MediaKeyReclaimPolicy.appIdLabel(SystemProperties.get("sys.app_id"))
+            val outputs = commManager.requestMediaKeyReclaim()
+            if (outputs <= 0) return
+            AppLog.i("AapProjectionActivity: media key reclaim outputs=$outputs sys.app_id=$before")
+            reclaimAtMs = now
+            watchdogHandler.removeCallbacks(appIdReadbackRunnable)
+            watchdogHandler.postDelayed(appIdReadbackRunnable, MediaKeyReclaimPolicy.APP_ID_READBACK_MS)
+        }
+    }
     // The unit forgets the ask at every call end, so it repeats while the projection is in front.
     private val fytCallScreenRunnable = object : Runnable {
         override fun run() {
@@ -1485,6 +1512,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         watchdogHandler.removeCallbacks(reconnectingWatchdog)
         watchdogHandler.removeCallbacks(exitRunnable)
         watchdogHandler.removeCallbacks(fytCallScreenRunnable)
+        watchdogHandler.removeCallbacks(mediaKeyReclaimRunnable)
+        watchdogHandler.removeCallbacks(appIdReadbackRunnable)
         FytCallScreen.restore(this)
         TsMainUiAudioChannel.cancel()
         if (isOrientationReceiverRegistered) {
@@ -1522,6 +1551,16 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     override fun onStop() {
         super.onStop()
         AppLog.i("AapProjectionActivity: onStop")
+        if (com.andrerinas.openheadunit.main.LauncherProjectionResumePolicy.shouldMarkCoveredOnStop(
+                isFinishing = isFinishing,
+                isChangingConfigurations = isChangingConfigurations,
+                isPiPActive = App.isPiPActive,
+                userMovedToHome = userMovedToHome,
+                mainActivityForeground = MainActivity.isForeground
+            )
+        ) {
+            coveredByOtherApp = true
+        }
         if (!DecoderCoverPolicy.shouldReleaseOnCover(App.isPiPActive, isChangingConfigurations)) return
         watchdogHandler.removeCallbacks(releaseDecoderAfterCoverRunnable)
         watchdogHandler.postDelayed(releaseDecoderAfterCoverRunnable, DecoderCoverPolicy.KEEP_DECODER_MS)
@@ -1541,6 +1580,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         super.onResume()
         isForeground = true
         userLeftDeliberately = false
+        userMovedToHome = false
+        coveredByOtherApp = false
         // Again here: the setting may have changed in the settings screen.
         applyShowOverLockScreen()
         refreshLockedInput("resume")
@@ -1567,6 +1608,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             commManager.retakeVideoFocusForKeyframe()
         }
         resumedAtMs = SystemClock.elapsedRealtime()
+        watchdogHandler.removeCallbacks(mediaKeyReclaimRunnable)
+        watchdogHandler.postDelayed(mediaKeyReclaimRunnable, MediaKeyReclaimPolicy.FRONT_SETTLE_MS)
         watchdogHandler.removeCallbacks(returnRearmRunnable)
         watchdogHandler.postDelayed(returnRearmRunnable, RETURN_REARM_DELAY_MS)
         watchdogHandler.postDelayed(watchdogRunnable, 2000)
@@ -2430,6 +2473,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         // user reported being dropped into the factory launcher with the session left behind. When
         // this app is the home app, it is named, so the projection goes behind our own home screen.
         val isHome = CarLauncherManager.isDefaultLauncher(this)
+        userMovedToHome = true
+        coveredByOtherApp = false
         val startMain = if (isHome) {
             Intent(this, MainActivity::class.java).apply {
                 action = Intent.ACTION_MAIN
@@ -2459,19 +2504,17 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     }
 
     /**
-     * Opens a call-raise episode when something covered the projection, in Self Mode.
-     *
-     * Self Mode is the only place this can happen: everywhere else the call screen lands on the
-     * phone and the projection is on the head unit. The audio mode is the episode's first
-     * observation rather than a condition for opening one, because the call screen covers us before
-     * the call registers. An episode that never sees a call closes itself.
+     * Opens a call-raise episode when something covers the projection, in Self Mode or on any
+     * connected session. The audio mode is the first observation, not a condition, because the
+     * call screen covers us before the call registers.
      */
     private fun maybeOpenCallRaiseEpisode(fromModeChange: Boolean = false) {
         if (!fromModeChange) closeCallRaiseEpisode("covered again")
 
         val verdict = SelfModeCallRaisePolicy.coverVerdict(
             userLeft = userLeftDeliberately,
-            selfMode = AapService.instance?.isSelfModeActive() == true,
+            selfMode = isCallRaiseSelfMode(),
+            sessionConnected = commManager.isConnected,
             pipActive = App.isPiPActive,
             enabled = settings.raiseProjectionDuringCall,
             episodeOpen = callRaiseEpisode != null,
@@ -2486,7 +2529,9 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         }
 
         val audioMode = audioModeOrNormal()
-        val callActive = CallState.isCallActive(audioMode, MicRecorder.holdsCommunicationMode)
+        val callActive = SelfModeCallRaisePolicy.isCallMode(
+            audioMode, MicRecorder.holdsCommunicationMode, isCallRaiseSelfMode()
+        )
         val nowMs = SystemClock.elapsedRealtime()
         val carried = SelfModeCallRaisePolicy.carriedAttempts(lastCallRaiseAttempts, lastCallRaiseAtMs, nowMs)
         val what = if (callActive) "covered during a call" else "covered, watching for a call"
@@ -2515,7 +2560,11 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private fun tickCallRaise() {
         val episode = callRaiseEpisode ?: return
         val nowMs = SystemClock.elapsedRealtime()
-        val callActive = CallState.isCallActive(audioModeOrNormal(), MicRecorder.holdsCommunicationMode)
+        val selfMode = isCallRaiseSelfMode()
+        val sessionConnected = commManager.isConnected
+        val callActive = SelfModeCallRaisePolicy.isCallMode(
+            audioModeOrNormal(), MicRecorder.holdsCommunicationMode, selfMode
+        )
         val observed = SelfModeCallRaisePolicy.observe(episode, nowMs, callActive)
         val action = SelfModeCallRaisePolicy.decide(
             nowMs = nowMs,
@@ -2523,8 +2572,13 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             callActive = callActive,
             isForeground = isForeground,
             pipActive = App.isPiPActive,
+            selfMode = selfMode,
+            sessionConnected = sessionConnected,
         )
-        val reason = SelfModeCallRaisePolicy.describe(action, observed, callActive, isForeground)
+        val reason = SelfModeCallRaisePolicy.describe(
+            action, observed, callActive, isForeground,
+            SelfModeCallRaisePolicy.sessionEnded(selfMode, sessionConnected),
+        )
 
         val next = when (action) {
             SelfModeCallRaisePolicy.Action.DONE -> {
@@ -2545,6 +2599,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         callRaiseEpisode = next
         watchdogHandler.postDelayed(callRaiseTick, SelfModeCallRaisePolicy.nextTickDelayMs(next))
     }
+
+    private fun isCallRaiseSelfMode(): Boolean = AapService.instance?.isSelfModeActive() == true
 
     /** The service owns the overlay trampoline, and a paused activity cannot start itself. */
     private fun requestProjectionRaise() {
@@ -2570,8 +2626,9 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
     private fun registerAudioModeListener() {
         audioModeWatcher = AudioModeWatcher.start(this) { mode ->
-            val callish = CallState.isCallActive(mode, MicRecorder.holdsCommunicationMode) ||
-                CallState.isCallStarting(mode)
+            val callish = SelfModeCallRaisePolicy.isCallish(
+                mode, MicRecorder.holdsCommunicationMode, isCallRaiseSelfMode()
+            )
             if (!isForeground && callish) maybeOpenCallRaiseEpisode(fromModeChange = true)
         }
     }
@@ -3338,6 +3395,12 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
          */
         @Volatile var pendingStatusText: String? = null
 
+        /** Set when the user explicitly sends projection to Home / Background via Exit menu or AA Exit. */
+        @Volatile var userMovedToHome: Boolean = false
+
+        /** Set when projection stopped behind a foreign app (e.g. OEM NTG / radio), not our own Home. */
+        @Volatile var coveredByOtherApp: Boolean = false
+
         fun intent(context: Context): Intent {
             val aapIntent = Intent(context, AapProjectionActivity::class.java)
             aapIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -3345,6 +3408,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         }
 
         fun minimizeToHome(context: Context) {
+            userMovedToHome = true
+            coveredByOtherApp = false
             try {
                 val homeIntent = Intent(Intent.ACTION_MAIN).apply {
                     addCategory(Intent.CATEGORY_HOME)
@@ -3357,6 +3422,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         }
 
         fun returnToAppHome(context: Context) {
+            userMovedToHome = true
+            coveredByOtherApp = false
             try {
                 val mainIntent = Intent(context, MainActivity::class.java).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
