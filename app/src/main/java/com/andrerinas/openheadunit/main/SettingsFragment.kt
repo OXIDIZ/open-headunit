@@ -22,6 +22,7 @@ import android.widget.Toast
 import android.content.ClipData
 import android.content.ClipboardManager
 import com.andrerinas.openheadunit.aap.protocol.messages.BluetoothAnnouncePolicy
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.suding.SudingProbe
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zbt.ZbtDiscovery
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zjsocket.ZjSocketProbe
 import com.andrerinas.openheadunit.utils.OemAppManager
@@ -222,6 +223,7 @@ class SettingsFragment : Fragment() {
     private var pendingBluetoothAddress by pending::bluetoothAddress
     private var pendingBluetoothAnnounceSkip by pending::bluetoothAnnounceSkip
     private var pendingEnableAudioSink by pending::enableAudioSink
+    private var pendingMapsAudioOnly by pending::mapsAudioOnly
     private var pendingStaticAudioFocus by pending::staticAudioFocus
     private var pendingPlaybackFocusMode by pending::playbackFocusMode
     private var pendingUseAacAudio by pending::useAacAudio
@@ -264,6 +266,7 @@ class SettingsFragment : Fragment() {
     private var pendingExternalBtZbtTransport by pending::externalBtZbtTransport
     private var pendingExternalBtBlinkTransport by pending::externalBtBlinkTransport
     private var pendingExternalBtZjSocketTransport by pending::externalBtZjSocketTransport
+    private var pendingExternalBtSudingTransport by pending::externalBtSudingTransport
 
     // The probe's verdict is not a pending setting: it changes nothing and there is nothing to
     // save. It lives in the companion object with the job that produces it. This one is
@@ -706,6 +709,7 @@ class SettingsFragment : Fragment() {
             }
         }
         pendingEnableAudioSink?.let { if (it != settings.enableAudioSink) settings.enableAudioSink = it }
+        pendingMapsAudioOnly?.let { if (it != settings.mapsAudioOnly) settings.mapsAudioOnly = it }
         pendingStaticAudioFocus?.let { if (it != settings.staticAudioFocus) settings.staticAudioFocus = it }
         // Re-picking the focus mode is the way back from a wrong verdict: AUTO learns that taking
         // system audio focus stops the phone's own playback and then stops asking for it, and two
@@ -800,6 +804,7 @@ class SettingsFragment : Fragment() {
         pendingExternalBtZbtTransport?.let { if (it != settings.externalBtZbtTransport) settings.externalBtZbtTransport = it }
         pendingExternalBtBlinkTransport?.let { if (it != settings.externalBtBlinkTransport) settings.externalBtBlinkTransport = it }
         pendingExternalBtZjSocketTransport?.let { if (it != settings.externalBtZjSocketTransport) settings.externalBtZjSocketTransport = it }
+        pendingExternalBtSudingTransport?.let { if (it != settings.externalBtSudingTransport) settings.externalBtSudingTransport = it }
         applyPendingEsp32Relay()
         pendingNativeApTransport?.let { if (it != settings.nativeApStrategy) settings.nativeApStrategy = it }
         pendingUseSystemHotspot?.let { if (it != settings.useSystemHotspot) settings.useSystemHotspot = it }
@@ -902,6 +907,7 @@ class SettingsFragment : Fragment() {
                           pendingSoftwareVideoDecoder != settings.softwareVideoDecoder ||
                           pendingEnableRotary != settings.enableRotary ||
                           pendingEnableAudioSink != settings.enableAudioSink ||
+                          pendingMapsAudioOnly != settings.mapsAudioOnly ||
                           pendingStaticAudioFocus != settings.staticAudioFocus ||
                           pendingPlaybackFocusMode != settings.playbackFocusMode ||
                           pendingUseAacAudio != settings.useAacAudio ||
@@ -2062,6 +2068,23 @@ class SettingsFragment : Fragment() {
         ))
 
         if (pendingEnableAudioSink == true) {
+            // The owner's request: keep the map's voice, drop music and calls. Under Audio Sink
+            // because it narrows what that setting announces; a maps-only session with the sink
+            // off would simply be the sink-off session, so it is not offered there.
+            items.add(SettingItem.ToggleSettingEntry(
+                stableId = "mapsAudioOnly",
+                nameResId = R.string.maps_audio_only,
+                descriptionResId = R.string.maps_audio_only_summary,
+                helpResId = R.string.maps_audio_only_description,
+                isChecked = pendingMapsAudioOnly ?: settings.mapsAudioOnly,
+                searchKeywords = "maps navigation guidance only no music no calls phone telephony media",
+                onCheckedChanged = { isChecked ->
+                    pendingMapsAudioOnly = isChecked
+                    checkChanges()
+                    updateSettingsList()
+                }
+            ))
+
             items.add(SettingItem.ToggleSettingEntry(
                 stableId = "staticAudioFocus",
                 nameResId = R.string.static_audio_focus,
@@ -3979,6 +4002,7 @@ class SettingsFragment : Fragment() {
             val (verdict, valid) = withContext(Dispatchers.IO) {
                 MfiChipProbe.probe() to CarPlayIdentityFile.isValid(appContext, androidBase64)
             }
+            if (!isAdded) return@launch
             mfiVerdict = verdict
             carPlayIdentityValid = valid
             carPlayNativeChecked = true
@@ -4662,7 +4686,9 @@ class SettingsFragment : Fragment() {
             fytModuleEvidence = BluetoothHelper.fytModuleEvidence,
             hctServiceAvailable = HctServiceObserver.available(requireContext()),
             zjSocketEnabled = pendingExternalBtZjSocketTransport ?: settings.externalBtZjSocketTransport,
-            zjSocketConnects = ZjSocketProbe.answer()
+            zjSocketConnects = ZjSocketProbe.answer(),
+            sudingEnabled = pendingExternalBtSudingTransport ?: settings.externalBtSudingTransport,
+            sudingSocketConnects = SudingProbe.answer()
         )
 
     /** The WiFi Direct band the block is currently showing settings for. */
@@ -5164,12 +5190,20 @@ class SettingsFragment : Fragment() {
         val zbtOffered = discovery.decision.available && fyt == null
         val choices = ExternalBtTransportPolicy.routeChoices(
             current,
-            moduleDetected = ExternalBtTransportPolicy.externalModuleDetected(discovery, fyt, hct, ZjSocketProbe.answer()),
+            moduleDetected = ExternalBtTransportPolicy.externalModuleDetected(
+                discovery, fyt, hct, ZjSocketProbe.answer(), SudingProbe.answer()
+            ),
             zbtOffered = zbtOffered,
             zjOffered = ExternalBtTransportPolicy.showZjSocketToggle(
                 discovery, fyt, ExternalBtPolicy.ZJ_SOCKET_PATHS.any { File(it).exists() }, false),
             blinkOffered = ExternalBtTransportPolicy.showBlinkToggle(fyt, false),
             esp32Supported = Esp32RelaySession.isSupported(),
+            sudingOffered = ExternalBtTransportPolicy.showSudingToggle(
+                fyt,
+                controlNodePresent = File(ExternalBtPolicy.SUDING_CONTROL_NODE).exists(),
+                socketFilePresent = ExternalBtPolicy.SUDING_SOCKET_PATHS.any { File(it).exists() },
+                enabled = false
+            ),
         )
         // One option is no choice: below API 23 with no module there is only Automatic.
         if (choices.size > 1) items.add(SettingItem.SettingEntry(
@@ -5178,7 +5212,7 @@ class SettingsFragment : Fragment() {
             value = routeChoiceLabel(current),
             descriptionResId = R.string.bt_link_summary,
             helpResId = routeChoiceHelp(current, discovery.decision.requiresIdentity || hct, fyt),
-            searchKeywords = "route external bluetooth module zlink zbt zj socket fyt blink duduauto esp32 relay board android radio",
+            searchKeywords = "route external bluetooth module zlink zbt zj socket suding carlinkit goc_rfcom rf_serial fyt blink duduauto esp32 relay board android radio",
             onClick = { showRouteChoiceDialog(choices, current) }
         ))
 
@@ -5216,6 +5250,7 @@ class SettingsFragment : Fragment() {
     private fun pendingRouteSwitches() = ExternalBtTransportPolicy.RouteSwitches(
         blink = pendingExternalBtBlinkTransport ?: settings.externalBtBlinkTransport,
         zjSocket = pendingExternalBtZjSocketTransport ?: settings.externalBtZjSocketTransport,
+        suding = pendingExternalBtSudingTransport ?: settings.externalBtSudingTransport,
         zbt = pendingExternalBtZbtTransport ?: settings.externalBtZbtTransport,
         androidRadio = pendingNativeAaIgnoreExternalBt ?: settings.nativeAaIgnoreExternalBt,
         esp32 = Esp32RelaySession.isSupported() &&
@@ -5227,6 +5262,7 @@ class SettingsFragment : Fragment() {
         ExternalBtTransportPolicy.RouteChoice.ANDROID_RADIO -> R.string.bt_link_this_unit
         ExternalBtTransportPolicy.RouteChoice.ZBT -> R.string.bt_link_zlink
         ExternalBtTransportPolicy.RouteChoice.ZJ_SOCKET -> R.string.bt_link_zj
+        ExternalBtTransportPolicy.RouteChoice.SUDING -> R.string.bt_link_suding
         ExternalBtTransportPolicy.RouteChoice.BLINK -> R.string.bt_link_blink
         ExternalBtTransportPolicy.RouteChoice.ESP32 ->
             if (Esp32RelayStore(requireContext()).deviceAddress == null) R.string.bt_link_esp32_unpaired
@@ -5243,6 +5279,7 @@ class SettingsFragment : Fragment() {
             if (ZbtDiscovery.snapshot().decision.requiresIdentity) R.string.external_bt_candidate_transport_description
             else R.string.external_bt_transport_description
         ExternalBtTransportPolicy.RouteChoice.ZJ_SOCKET -> R.string.external_bt_zj_socket_transport_description
+        ExternalBtTransportPolicy.RouteChoice.SUDING -> R.string.external_bt_suding_transport_description
         ExternalBtTransportPolicy.RouteChoice.BLINK -> R.string.external_bt_blink_transport_description
         ExternalBtTransportPolicy.RouteChoice.ESP32 -> R.string.esp32_relay_enabled_help
     }
@@ -5267,6 +5304,7 @@ class SettingsFragment : Fragment() {
         val next = ExternalBtTransportPolicy.switchesFor(choice)
         pendingExternalBtBlinkTransport = next.blink
         pendingExternalBtZjSocketTransport = next.zjSocket
+        pendingExternalBtSudingTransport = next.suding
         pendingExternalBtZbtTransport = next.zbt
         pendingNativeAaIgnoreExternalBt = next.androidRadio
         if (Esp32RelaySession.isSupported()) pendingEsp32RelayEnabled = next.esp32
@@ -5467,16 +5505,17 @@ class SettingsFragment : Fragment() {
             val chosen = ((pendingExternalBtZbtTransport ?: settings.externalBtZbtTransport) &&
                 BluetoothHelper.fytModuleEvidence == null) ||
                 (pendingExternalBtBlinkTransport ?: settings.externalBtBlinkTransport) ||
-                (pendingExternalBtZjSocketTransport ?: settings.externalBtZjSocketTransport)
+                (pendingExternalBtZjSocketTransport ?: settings.externalBtZjSocketTransport) ||
+                (pendingExternalBtSudingTransport ?: settings.externalBtSudingTransport)
             externalBtRouteJob?.cancel()
             externalBtRouteJob = viewLifecycleOwner.lifecycleScope.launch {
                 val viaModule = if (chosen) true else if (BluetoothHelper.fytModuleEvidence != null) false else {
-                    discovery.reachable
+                    (discovery.reachable
                         ?: withContext(Dispatchers.IO) {
                             measurement.resolve(
                                 cacheIdentityRefusal = false
                             )
-                        }
+                        }) || SudingProbe.answer() == true
                 }
                 if (!isAdded) return@launch
                 if (measurement.fallsBackToAndroid && !viaModule) {

@@ -38,6 +38,8 @@ import com.andrerinas.openheadunit.aap.NativeTransport
 import com.andrerinas.openheadunit.aap.ProjectionWatchdogPolicy
 import com.andrerinas.openheadunit.app.BaseActivity
 import com.andrerinas.openheadunit.app.BtAutoStartRearmPolicy
+import com.andrerinas.openheadunit.app.ProjectionRaiseGate
+import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy
 import com.andrerinas.openheadunit.connection.CommManager
 import com.andrerinas.openheadunit.connection.ConnectionNetworkDetail
 import com.andrerinas.openheadunit.connection.ConnectionNetworkDetailPolicy
@@ -156,9 +158,12 @@ class MainActivity : BaseActivity() {
         }
     }
 
+    private var userLeftDeliberately = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         requestedOrientation = Settings(this).screenOrientation.androidOrientation
         super.onCreate(savedInstanceState)
+        ProjectionRaiseGate.noteOurScreenInFront()
 
         applyTurnScreenOn(intent)
         logLaunchSource()
@@ -1331,6 +1336,8 @@ class MainActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         isForeground = true
+        ProjectionRaiseGate.noteOurScreenInFront()
+        userLeftDeliberately = false
         SettingsActivity.onMainScreenResumed()
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
         window.peekDecorView()?.let { v ->
@@ -1464,6 +1471,8 @@ class MainActivity : BaseActivity() {
                     R.string.connection_issue_banner_five_ghz_channel_refused
                 ConnectionIssue.HEADUNIT_SERVER_NOT_ANSWERING ->
                     R.string.connection_issue_banner_headunit_server_deaf
+                ConnectionIssue.AA_LACKS_PROJECTION_ROLE ->
+                    R.string.connection_issue_banner_aa_projection_role
                 ConnectionIssue.HANDS_FREE_HELD_ELSEWHERE ->
                     R.string.connection_issue_banner_hands_free_held
                 ConnectionIssue.HANDS_FREE_RECORD_REFUSED ->
@@ -1540,6 +1549,8 @@ class MainActivity : BaseActivity() {
         val query = when (issue) {
             // The remedy is on the phone, so there is no row here to send anyone to.
             ConnectionIssue.HEADUNIT_SERVER_NOT_ANSWERING -> return
+            // No setting here reaches Android Auto's role.
+            ConnectionIssue.AA_LACKS_PROJECTION_ROLE -> return
             // The remedy is the cable.
             ConnectionIssue.STALE_USB_ACCESSORY -> return
             // The remedy is the other device's Bluetooth connection, which no setting here reaches.
@@ -1591,6 +1602,7 @@ class MainActivity : BaseActivity() {
      * gate exists for.
      */
     private fun bringProjectionToFront() {
+        if (!ProjectionRaiseGate.allows(SelfModeCallRaisePolicy.Trigger.HOME_SCREEN, opensProjection = true)) return
         val aapIntent = AapProjectionActivity.intent(this).apply {
             putExtra(AapProjectionActivity.EXTRA_FOCUS, true)
             addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
@@ -1635,9 +1647,16 @@ class MainActivity : BaseActivity() {
         decor.postDelayed(deferredServiceStart, ServiceStartPolicy.FALLBACK_MS)
     }
 
+    /** The next onPause is the user's own doing: not a foreign cover. */
+    override fun onUserLeaveHint() {
+        userLeftDeliberately = true
+        super.onUserLeaveHint()
+    }
+
     override fun onPause() {
         super.onPause()
         isForeground = false
+        ProjectionRaiseGate.onPaused(this, "MainActivity", userLeftDeliberately)
         runDeferredServiceStart()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) setTurnScreenOn(false)
         if (isOrientationReceiverRegistered) {
@@ -1687,6 +1706,7 @@ class MainActivity : BaseActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        if (isFinishing) ProjectionRaiseGate.noteGone("MainActivity")
         window.decorView.removeCallbacks(deferredServiceStart)
         runDeferredServiceStart()
         ActivityState.release(this, findViewById(R.id.auto_connect_loading_custom_image))
