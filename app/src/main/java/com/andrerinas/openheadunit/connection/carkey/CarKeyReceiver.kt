@@ -4,6 +4,14 @@ import android.content.Context
 import android.content.Intent
 import android.view.KeyEvent
 import com.andrerinas.openheadunit.App
+import com.andrerinas.openheadunit.connection.carkey.byd.CarBydReceiver
+import com.andrerinas.openheadunit.connection.carkey.dongfeng.CarDongfengReceiver
+import com.andrerinas.openheadunit.connection.carkey.dynavin.CarDynavinReceiver
+import com.andrerinas.openheadunit.connection.carkey.fyt.CarFYTReceiver
+import com.andrerinas.openheadunit.connection.carkey.ola.OlaVolumeReceiver
+import com.andrerinas.openheadunit.connection.carkey.qf.CarQfReceiver
+import com.andrerinas.openheadunit.connection.carkey.roadrover.CarRoadroverReceiver
+import com.andrerinas.openheadunit.connection.carkey.topway.CarTopwayReceiver
 import com.andrerinas.openheadunit.contract.KeyIntent
 import com.andrerinas.openheadunit.input.KeyLearnPolicy
 import com.andrerinas.openheadunit.utils.AppLog
@@ -19,6 +27,14 @@ interface CarKeyReceiver {
         fun newDefaultReceivers(): Array<CarKeyReceiver> {
             return arrayOf(
                 CarKeyBroadcastReceiver(),
+                CarBydReceiver(),
+                CarFYTReceiver(),
+                CarRoadroverReceiver(),
+                CarDynavinReceiver(),
+                CarDongfengReceiver(),
+                CarTopwayReceiver(),
+                CarQfReceiver(),
+                OlaVolumeReceiver(),
             )
         }
     }

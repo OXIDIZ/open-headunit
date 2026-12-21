@@ -1,83 +1,97 @@
 package com.andrerinas.openheadunit.connection.carkey
 
-import android.app.Application
-import android.content.Context
-import android.content.ContextWrapper
 import android.content.Intent
 import android.view.KeyEvent
-import androidx.core.content.IntentCompat
-import com.andrerinas.openheadunit.App
-import com.andrerinas.openheadunit.contract.KeyIntent
-import com.andrerinas.openheadunit.input.KeyLearnPolicy
-import com.andrerinas.openheadunit.input.ProjectionKeyPolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
-import org.robolectric.util.ReflectionHelpers
-import org.robolectric.util.ReflectionHelpers.ClassParameter
+import org.mockito.Mockito.mock
+import org.mockito.Mockito.`when`
 
-@RunWith(RobolectricTestRunner::class)
-@Config(application = Application::class, sdk = [28])
 class CarKeyBroadcastReceiverKeyTest {
-    private val media = "com.ecarx.intent.action.MEDIA_BUTTON"
-    private val key = "com.ecarx.media.action.KEY_EVENT"
 
-    @Test fun `service startup registers both ECARX actions until teardown`() {
-        val app = RuntimeEnvironment.getApplication()
-        val shadow = shadowOf(app)
-        fun ecarxReceivers() = shadow.registeredReceivers.filter { it.broadcastReceiver is CarKeyBroadcastReceiver }
-        // Robolectric also includes the manifest receiver before the service starts.
-        val initialReceivers = ecarxReceivers()
-        val manager = CarKeysManager()
-        try {
-            manager.registerIdleReceivers(app)
-            manager.registerIdleReceivers(app)
-            val filter = (ecarxReceivers() - initialReceivers.toSet()).single().intentFilter
-            assertEquals(setOf(media, key), (0 until filter.countActions()).map(filter::getAction).toSet())
-        } finally {
-            manager.unregisterAll()
-        }
-        assertEquals(initialReceivers, ecarxReceivers())
+    // An unset int extra reads as its default, as a real Intent does.
+    private fun newIntent(): Intent = mock(Intent::class.java) { inv ->
+        if (inv.method.name == "getIntExtra") inv.arguments[1] else null
     }
 
-    @Test fun `the ECARX receiver ignores standard Android media button broadcasts`() {
-        val app = RuntimeEnvironment.getApplication()
-        val before = shadowOf(app).broadcastIntents.size
-        CarKeyBroadcastReceiver().onReceive(app, Intent(Intent.ACTION_MEDIA_BUTTON).putExtra("cmd", "play"))
-        assertEquals(before, shadowOf(app).broadcastIntents.size)
+    private fun intent(vararg ints: Pair<String, Int>, strings: Map<String, String> = emptyMap()): Intent {
+        val i = newIntent()
+        ints.forEach { (k, v) -> `when`(i.getIntExtra(k, -1)).thenReturn(v) }
+        strings.forEach { (k, v) -> `when`(i.getStringExtra(k)).thenReturn(v) }
+        return i
     }
 
-    @Test fun `both ECARX formats label each press and release for learning without a projection resend`() {
-        val app = RuntimeEnvironment.getApplication()
-        val receiver = CarKeyBroadcastReceiver()
-        // Attach the real dependency container without starting unrelated OEM services.
-        val headunit = App()
-        ReflectionHelpers.callInstanceMethod<Unit>(headunit, "attachBaseContext", ClassParameter.from(Context::class.java, app))
-        val context = object : ContextWrapper(app) {
-            override fun getApplicationContext(): Context = headunit
-        }
-        val before = shadowOf(app).broadcastIntents.size
-        receiver.onReceive(context, Intent(media).putExtra("cmd", "next").putExtra("keycode", KeyEvent.KEYCODE_VOLUME_UP))
-        receiver.onReceive(context, Intent(key).putExtra("key_code", KeyEvent.KEYCODE_MEDIA_PREVIOUS))
-        val play = KeyEvent.KEYCODE_MEDIA_PLAY
-        receiver.onReceive(context, Intent(key).putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(1L, 1L, KeyEvent.ACTION_DOWN, play, 0)))
-        receiver.onReceive(context, Intent(key).putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(1L, 2L, KeyEvent.ACTION_DOWN, play, 1)))
-        receiver.onReceive(context, Intent(key).putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(1L, 3L, KeyEvent.ACTION_UP, play, 0)))
+    private fun withEvent(action: Int, repeat: Int, code: Int): Intent {
+        val i = newIntent()
+        val e = mock(KeyEvent::class.java)
+        `when`(e.action).thenReturn(action)
+        `when`(e.repeatCount).thenReturn(repeat)
+        `when`(e.keyCode).thenReturn(code)
+        `when`(i.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT)).thenReturn(e)
+        return i
+    }
 
-        val edges = shadowOf(app).broadcastIntents.drop(before).filter { it.action == KeyIntent.action }.map {
-            val route = it.getStringExtra(KeyLearnPolicy.EXTRA_ROUTE)
-            assertEquals("carkey", route)
-            assertFalse(ProjectionKeyPolicy.broadcastSendsKey(route))
-            val event = IntentCompat.getParcelableExtra(it, KeyIntent.extraEvent, KeyEvent::class.java)!!
-            event.keyCode to event.action
-        }
-        val expected = listOf(KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_MEDIA_PREVIOUS, play)
-            .flatMap { listOf(it to KeyEvent.ACTION_DOWN, it to KeyEvent.ACTION_UP) }
-        assertEquals(expected, edges)
+    private val media = "android.intent.action.MEDIA_BUTTON"
+
+    @Test
+    fun `a key event gives its key on down, repeat and up`() {
+        val up = KeyEvent.KEYCODE_VOLUME_UP
+        assertEquals(up, CarKeyBroadcastReceiver.keyCodeIn(media, withEvent(KeyEvent.ACTION_DOWN, 0, up)))
+        assertEquals(up, CarKeyBroadcastReceiver.keyCodeIn(media, withEvent(KeyEvent.ACTION_DOWN, 3, up)))
+        assertEquals(up, CarKeyBroadcastReceiver.keyCodeIn(media, withEvent(KeyEvent.ACTION_UP, 0, up)))
+    }
+
+    @Test
+    fun `the keycode extras are read without a command`() {
+        assertEquals(24, CarKeyBroadcastReceiver.keyCodeIn(media, intent("keycode" to 24)))
+        assertEquals(25, CarKeyBroadcastReceiver.keyCodeIn(media, intent("key_code" to 25)))
+    }
+
+    @Test
+    fun `a command extra gives no key`() {
+        val i = intent("keycode" to 24, strings = mapOf("command" to "next"))
+        assertNull(CarKeyBroadcastReceiver.keyCodeIn(media, i))
+    }
+
+    @Test
+    fun `microntek gives its key`() {
+        assertEquals(24, CarKeyBroadcastReceiver.keyCodeIn("com.microntek.irkeyDown", intent("keyCode" to 24)))
+        assertEquals(25, CarKeyBroadcastReceiver.keyCodeIn("com.microntek.irkeyUp", intent("keyCode" to 25)))
+    }
+
+    @Test
+    fun `c3 winca and key click give their keys`() {
+        val c3 = intent("android.intent.extra.c3_hardkey_keycode" to 24, "android.intent.extra.c3_hardkey_action" to 0)
+        assertEquals(24, CarKeyBroadcastReceiver.keyCodeIn("android.intent.action.C3_HARDKEY", c3))
+        val winca = intent("com.winca.service.Setting.KEY_ACTION_EXTRA" to 25)
+        assertEquals(25, CarKeyBroadcastReceiver.keyCodeIn("com.winca.service.Setting.KEY_ACTION", winca))
+        assertEquals(164, CarKeyBroadcastReceiver.keyCodeIn("IKeyClick.KEY_CLICK", intent("CLICK_KEY" to 164)))
+    }
+
+    @Test
+    fun `a missing extra or a virtual id action gives no key`() {
+        assertNull(CarKeyBroadcastReceiver.keyCodeIn(media, intent()))
+        assertNull(CarKeyBroadcastReceiver.keyCodeIn("com.microntek.irkeyDown", intent()))
+        assertNull(CarKeyBroadcastReceiver.keyCodeIn("android.intent.action.C3_HARDKEY", intent("android.intent.extra.c3_hardkey_keycode" to 24)))
+        assertNull(CarKeyBroadcastReceiver.keyCodeIn("com.eryanet.music.next", intent("keycode" to 24)))
+        assertNull(CarKeyBroadcastReceiver.keyCodeIn("com.nwd.action.ACTION_KEY_VALUE", intent()))
+    }
+
+    @Test
+    fun `MainUI's track skip ids are left to it only where it is installed`() {
+        assertTrue(CarKeyBroadcastReceiver.leftToMainUi("com.microntek.irkeyDown", 45, true))
+        assertTrue(CarKeyBroadcastReceiver.leftToMainUi("com.microntek.irkeyUp", 46, true))
+        assertFalse(CarKeyBroadcastReceiver.leftToMainUi("com.microntek.irkeyDown", 45, false))
+        assertFalse(CarKeyBroadcastReceiver.leftToMainUi(media, 45, true))
+    }
+
+    @Test
+    fun `other microntek ids still reach the keymap and the phone on a MainUI unit`() {
+        assertFalse(CarKeyBroadcastReceiver.leftToMainUi("com.microntek.irkeyDown", 3, true))
+        assertFalse(CarKeyBroadcastReceiver.leftToMainUi("com.microntek.irkeyUp", 87, true))
+        assertFalse(CarKeyBroadcastReceiver.leftToMainUi("com.microntek.irkeyDown", -1, true))
     }
 }
