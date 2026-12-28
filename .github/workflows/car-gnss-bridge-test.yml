@@ -1,8 +1,7 @@
 name: Car GNSS Bridge test APK
 
 on:
-  push:
-    branches: [test/car-gnss-bridge]
+  workflow_dispatch:
 
 permissions:
   contents: read
